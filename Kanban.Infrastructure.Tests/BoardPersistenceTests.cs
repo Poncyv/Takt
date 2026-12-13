@@ -287,4 +287,44 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.False(loadedB.IsBlocked);
         }
     }
+
+    [Fact]
+    public void A_card_priority_changed_on_a_loaded_board_is_saved()
+    {
+        var board = new Board("Mon board", new[] { "Todo", "Done" });
+        var a = new Card("A");
+        
+        board.AddCard(a);
+        
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            context.Database.EnsureDeleted();
+            context.Database.Migrate();
+            
+            repository.Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            card.ChangePriority(Priority.Urgent);
+            
+            repository.SaveChanges();
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            Assert.Equal(Priority.Urgent, card.Priority);
+        }
+    }
 }
