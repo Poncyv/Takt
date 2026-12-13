@@ -2,10 +2,12 @@ namespace Kanban.Domain;
 
 public class Card
 {
+    
     private readonly List<Card> _blockers = new();
     
     public Guid Id { get; private set; } = Guid.NewGuid();
     public string Title { get; private set; } = String.Empty;
+    public Priority Priority { get; private set; } = Priority.Normal;
     public bool IsDone { get; private set; }
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
 
@@ -38,5 +40,13 @@ public class Card
             throw new InvalidOperationException("The blocker already depends on this card");
         
         _blockers.Add(blocker);
+    }
+    
+    public void ChangePriority(Priority priority)
+    {
+        if (!Enum.IsDefined(priority))
+            throw new ArgumentException("Invalid priority");
+        
+        Priority = priority;
     }
 }

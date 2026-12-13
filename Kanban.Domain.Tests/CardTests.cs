@@ -87,4 +87,33 @@ public class CardTests
     {
         Assert.Throws<ArgumentException>(() => new Card(""));
     }
+
+    [Fact]
+    public void A_new_card_has_a_normal_priority()
+    {
+        var a = new Card("A");
+        
+        Assert.Equal(Priority.Normal, a.Priority);
+    }
+    
+    [Fact]
+    public void A_card_priority_cannot_be_outside_enum()
+    {
+        var a = new Card("A");
+
+        Assert.Throws<ArgumentException>(() => a.ChangePriority((Priority)99));
+        Assert.Equal(Priority.Normal, a.Priority);
+    }
+
+    [Theory]
+    [InlineData(Priority.Low)]
+    [InlineData(Priority.High)]
+    [InlineData(Priority.Urgent)]
+    public void A_card_priority_can_be_changed(Priority priority)
+    {
+        var a = new Card("A");
+        
+        a.ChangePriority(priority);
+        Assert.Equal(priority, a.Priority);
+    }
 }
