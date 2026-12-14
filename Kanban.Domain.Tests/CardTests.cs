@@ -124,4 +124,25 @@ public class CardTests
     {
         Assert.Equal(Enum.GetNames<Priority>(), PriorityNames.All);
     }
+    
+    [Fact]
+    public void A_limit_date_set_to_today_is_accepted()
+    {
+        var a = new Card("A");
+        var today = new DateOnly(2026, 12, 14);
+        
+        a.ChangeLimitDate(today, today);
+        
+        Assert.Equal(today, a.LimitDate);
+    }
+    
+    [Fact]
+    public void A_limit_date_cannot_be_fixed_in_past()
+    {
+        var a = new Card("A");
+        var today = new DateOnly(2026, 12, 14);
+        var limitDate = today.AddDays(-1);
+        
+        Assert.Throws<ArgumentException>(() => a.ChangeLimitDate(limitDate, today));
+    }
 }

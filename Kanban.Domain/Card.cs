@@ -8,6 +8,7 @@ public class Card
     public Guid Id { get; private set; } = Guid.NewGuid();
     public string Title { get; private set; } = String.Empty;
     public Priority Priority { get; private set; } = Priority.Normal;
+    public DateOnly? LimitDate { get; private set; } = null;
     public bool IsDone { get; private set; }
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
 
@@ -48,5 +49,13 @@ public class Card
             throw new ArgumentException("Invalid priority");
         
         Priority = priority;
+    }
+
+    public void ChangeLimitDate(DateOnly limitDate, DateOnly today)
+    {
+        if (limitDate < today)
+            throw new ArgumentException("A limit date cannot be in the past");
+        
+        LimitDate = limitDate;
     }
 }
