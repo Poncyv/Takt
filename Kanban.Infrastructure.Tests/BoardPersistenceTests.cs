@@ -327,4 +327,47 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.Equal(Priority.Urgent, card.Priority);
         }
     }
+
+    [Fact]
+    public void A_card_limit_date_changed_on_a_loaded_board_is_saved()
+    {
+        var board = new Board("Mon board", new[] { "Todo", "Done" });
+        var a = new Card("A");
+        
+        var today = new DateOnly(2026, 12, 14);
+        var limitDate = new DateOnly(2027, 8, 16);
+        
+        board.AddCard(a);
+        
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            context.Database.EnsureDeleted();
+            context.Database.Migrate();
+            
+            repository.Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            card.ChangeLimitDate(limitDate, today);
+            
+            repository.SaveChanges();
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            Assert.Equal(limitDate, card.LimitDate);
+        }
+    }
 }
