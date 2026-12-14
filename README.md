@@ -63,12 +63,7 @@ L'application tourne sur un VPS, avec Docker Compose :
 - Les migrations EF Core sont appliquées au démarrage de l'API.
 - L'accès est protégé par une authentification basique au niveau du reverse proxy. Les identifiants sont disponibles sur demande.
 
-Mise à jour manuelle:
-
-```bash
-git pull
-docker compose -f docker-compose.prod.yml up -d --build
-```
+Mise en ligne : poser un tag `vX.Y.Z` sur GitHub lance le workflow CI. Si les tests passent, un job se connecte en SSH au VPS avec une clé dédiée, restreinte à un unique script de déploiement (`git pull`, puis reconstruction et redémarrage des conteneurs Docker).
 
 ## API
 
@@ -102,4 +97,3 @@ Des exemples de requêtes se trouvent dans Kanban.Api/Kanban.Api.http.
 - Les titres de cartes ne sont pas uniques.
 - Le front répète le même schéma d'appel API et de gestion d'erreur dans plusieurs méthodes.
 - Pas de sauvegarde automatique de la base de production.
-- Le déploiement est manuel
