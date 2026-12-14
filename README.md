@@ -1,4 +1,5 @@
 # Takt
+[![CI](https://github.com/Poncyv/Takt/actions/workflows/ci.yml/badge.svg)](https://github.com/Poncyv/Takt/actions/workflows/ci.yml)
 
 Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour pratiquer .NET moderne : domaine testé en TDD, persistance EF Core, API minimale, interface Blazor WebAssembly, le tout déployé avec Docker.
 
