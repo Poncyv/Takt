@@ -47,6 +47,12 @@ else if (_board is not null)
                                     <span class="badge rounded-pill border bg-danger-subtle text-danger-emphasis border-danger-subtle fw-normal">Bloquée</span>
                                 }
                             </div>
+                            <select class="form-select form-select-sm bg-body-tertiary mt-2" value="@card.Priority" @onchange="e => ChangePriority(card, e)">
+                                @foreach (var priority in PriorityNames.All)
+                                {
+                                    <option value="@priority">@Label(priority)</option>
+                                }
+                            </select>
                             @if (card.BlockerIds.Count > 0)
                             {
                                 <div class="mt-1">
@@ -61,7 +67,7 @@ else if (_board is not null)
                                     }
                                 </div>
                             }
-                            <select class="form-select form-select bg-body-tertiary mt-2" @onchange="e => AddBlocker(card, e)">
+                            <select class="form-select bg-body-tertiary mt-2" @onchange="e => AddBlocker(card, e)">
                                 <option value="">Bloquée par ...</option>
                                 @foreach (var other in _allCards.Where(c => c.Id != card.Id && !card.BlockerIds.Contains(c.Id)))
                                 {
@@ -85,6 +91,15 @@ else if (_board is not null)
 
 @code {
     [Parameter] public Guid Id { get; set; }
+
+    private static string Label(string priority) => priority switch
+    {
+        "Low" => "Basse",
+        "Normal" => "Normale",
+        "High" => "Haute",
+        "Urgent" => "Urgente",
+        _ => priority
+    };
 
     private BoardDto? _board;
     private string? _error;
@@ -192,6 +207,36 @@ else if (_board is not null)
         catch (HttpRequestException)
         {
             _error = "Impossible de supprimer la carte";
+        }
+    }
+
+    private async Task ChangePriority(CardDto card, ChangeEventArgs args)
+    {
+        var priority = args.Value?.ToString();
+
+        if (string.IsNullOrEmpty(priority))
+            return;
+
+        _error = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{Id}/cards/{card.Id}/priority", new ChangeCardPriorityRequest(priority));
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                _error = "Cette carte n'existe plus";
+                await LoadBoard();
+
+                return;
+            }
+
+            response.EnsureSuccessStatusCode();
+            await LoadBoard();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de changer la priorité";
         }
     }
 
