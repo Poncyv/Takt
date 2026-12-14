@@ -137,12 +137,24 @@ public class CardTests
     }
     
     [Fact]
-    public void A_limit_date_cannot_be_fixed_in_past()
+    public void A_limit_date_cannot_be_fixed_in_the_past()
     {
         var a = new Card("A");
         var today = new DateOnly(2026, 12, 14);
         var limitDate = today.AddDays(-1);
         
         Assert.Throws<ArgumentException>(() => a.ChangeLimitDate(limitDate, today));
+    }
+
+    [Fact]
+    public void A_null_date_removes_the_limit_date()
+    {
+        var a = new Card("A");
+        var today = new DateOnly(2026, 12, 14);
+        
+        a.ChangeLimitDate(today, today);
+        a.ChangeLimitDate(null, today);
+        
+        Assert.Equal(null, a.LimitDate);
     }
 }
