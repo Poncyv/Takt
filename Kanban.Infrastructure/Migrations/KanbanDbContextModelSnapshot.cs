@@ -62,6 +62,9 @@ namespace Kanban.Infrastructure.Migrations
                     b.Property<bool>("IsDone")
                         .HasColumnType("boolean");
 
+                    b.Property<DateOnly?>("LimitDate")
+                        .HasColumnType("date");
+
                     b.Property<int>("Priority")
                         .HasColumnType("integer");
 
