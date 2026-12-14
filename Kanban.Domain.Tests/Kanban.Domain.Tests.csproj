@@ -19,6 +19,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Kanban.Contracts\Kanban.Contracts.csproj" />
       <ProjectReference Include="..\Kanban.Domain\Kanban.Domain.csproj" />
     </ItemGroup>
 

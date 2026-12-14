@@ -1,3 +1,5 @@
+using Kanban.Contracts;
+
 namespace Kanban.Domain.Tests;
 
 public class CardTests
@@ -115,5 +117,11 @@ public class CardTests
         
         a.ChangePriority(priority);
         Assert.Equal(priority, a.Priority);
+    }
+    
+    [Fact]
+    public void PriorityNames_matches_the_Priority_enum()
+    {
+        Assert.Equal(Enum.GetNames<Priority>(), PriorityNames.All);
     }
 }
