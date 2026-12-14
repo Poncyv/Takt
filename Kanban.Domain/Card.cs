@@ -51,9 +51,9 @@ public class Card
         Priority = priority;
     }
 
-    public void ChangeLimitDate(DateOnly limitDate, DateOnly today)
+    public void ChangeLimitDate(DateOnly? limitDate, DateOnly today)
     {
-        if (limitDate < today)
+        if (limitDate is not null && limitDate < today)
             throw new ArgumentException("A limit date cannot be in the past");
         
         LimitDate = limitDate;
