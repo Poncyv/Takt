@@ -38,3 +38,8 @@ DELETE http://localhost:5170/boards/a4e00aee-3930-4589-9d65-906a5889d289/cards/0
 Content-Type: application/json
 
 { "blockerId":  "0690df76-81a9-40c1-bd4b-670512483115" }
+###
+POST http://localhost:5170/boards/dc52cb6d-fb8a-48e8-b2b8-34792af565dc/cards/b586e175-eceb-4116-a24a-b6c2c01fc1ea/priority
+Content-Type: application/json
+
+{ "priority":  "Urgent" }

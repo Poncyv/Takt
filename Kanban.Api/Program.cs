@@ -72,6 +72,7 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
                     card => new CardDto(
                         card.Id,
                         card.Title,
+                        card.Priority.ToString(),
                         card.IsDone,
                         card.IsBlocked,
                         card.Blockers.Select(
@@ -146,6 +147,31 @@ app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}", (Guid boardId, Guid 
     
     return Results.NoContent();
 });
+app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/priority",
+    (Guid boardId, Guid cardId, ChangeCardPriorityRequest request, BoardRepository repository) =>
+    {
+        var board = repository.Load(boardId);
+        
+        if (board is null)
+            return Results.NotFound();
+        
+        var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+        
+        if (card is null)
+            return Results.NotFound();
+
+        if (!PriorityNames.All.Contains(request.Priority))
+            return Results.BadRequest($"Priorité invalide {request.Priority}");
+
+        var priority = Enum.Parse<Priority>(request.Priority);
+        
+        card.ChangePriority(priority);
+        
+        repository.SaveChanges();
+        
+        return Results.NoContent();
+
+    });
 app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/blockers", (Guid boardId, Guid cardId, AddBlockerRequest request, BoardRepository repository) =>
 {
     var board = repository.Load(boardId);
