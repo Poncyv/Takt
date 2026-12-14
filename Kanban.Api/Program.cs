@@ -73,6 +73,7 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
                         card.Id,
                         card.Title,
                         card.Priority.ToString(),
+                        card.LimitDate,
                         card.IsDone,
                         card.IsBlocked,
                         card.Blockers.Select(
@@ -172,6 +173,33 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/priority",
         return Results.NoContent();
 
     });
+app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/limit-date", (Guid boardId, Guid cardId, ChangeCardLimitDateRequest request, BoardRepository repository) => 
+{
+    var board = repository.Load(boardId);
+        
+    if (board is null)
+        return Results.NotFound();
+        
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+        
+    if (card is null)
+        return Results.NotFound();
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+
+    try
+    {
+        card.ChangeLimitDate(request.LimitDate, today);
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+    
+    repository.SaveChanges();
+    
+    return Results.NoContent();
+});
 app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/blockers", (Guid boardId, Guid cardId, AddBlockerRequest request, BoardRepository repository) =>
 {
     var board = repository.Load(boardId);
