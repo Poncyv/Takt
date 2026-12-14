@@ -50,7 +50,7 @@ docker compose -f docker-compose.prod.yml -f docker-compose.local.yml up --build
 
 Puis ouvrir http://localhost:8080.
 
-## Déploiemrent
+## Déploiement
 
 L'application tourne sur un VPS, avec Docker Compose :
 
@@ -69,16 +69,17 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 ## API
 
-| Méthode | Route | Rôle |
-|---|---|---|
-| GET | `/boards` | Liste des board |
-| POST | `/boards` | Crée un board |
-| GET | `/boards/{id}` | Lit un board avec ses colonnes et ses cartes |
-| POST | `/boards/{boardId}/cards` | Ajoute une carte |
-| POST | `/boards/{boardId}/cards/{cardId}/move` | Déplace une carte |
-| DELETE | `/boards/{boardId}/cards/{cardId}` | Supprime une carte |
-| POST | `/boards/{boardId}/cards/{cardId}/blockers` | Ajoute un bloqueur |
-| DELETE | `/boards/{boardId}/cards/{cardId}/blockers/{blockerId}` | Supprime un bloqueur |
+| Méthode | Route                                                   | Rôle                                         |
+|---|---------------------------------------------------------|----------------------------------------------|
+| GET | `/boards`                                               | Liste des board                              |
+| POST | `/boards`                                               | Crée un board                                |
+| GET | `/boards/{id}`                                          | Lit un board avec ses colonnes et ses cartes |
+| POST | `/boards/{boardId}/cards`                               | Ajoute une carte                             |
+| POST | `/boards/{boardId}/cards/{cardId}/move`                 | Déplace une carte                            |
+| POST | `/boards/{boardId}/cards/{cardId}/priority`             | Modifier la priorité d'une carte              |
+| DELETE | `/boards/{boardId}/cards/{cardId}`                      | Supprime une carte                           |
+| POST | `/boards/{boardId}/cards/{cardId}/blockers`             | Ajoute un bloqueur                           |
+| DELETE | `/boards/{boardId}/cards/{cardId}/blockers/{blockerId}` | Supprime un bloqueur                         |
 
 Les erreurs suivent une convention simple : 400 pour une donnée invalide (titre vide), 404 pour un board ou une carte introuvable, 409 pour une règle métier violée (déplacement d'une carte bloquée, cycle, doublon).
 
