@@ -4,27 +4,28 @@
 Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour pratiquer .NET moderne : domaine testé en TDD, persistance EF Core, API minimale, interface Blazor WebAssembly, le tout déployé avec Docker.
 
 ![Le board Kanban avec une carte bloquée par deux autres](docs/board.png)
-*Le board Takt avec une carte bloquée par deux autres Exemple avec les tâches d'un projet personnel de jeu vidéo sous Godot.*
+*Le board Takt avec une carte bloquée par deux autres. Exemple avec les tâches d'un projet personnel de jeu vidéo sous Godot.*
 
 ## Règles métier
 
-Une carte est bloquée tant qu'au moins un de ses bloqueurs n'est pas terminé.
-Une carte bloquée ne peut pas passer en « In Progress » ni arriver dans la dernière colonne.
-Pas de cycle : une carte ne peut pas se bloquer elle-même, ni directement ni indirectement.
-Pas de doublon : le même bloqueur ne peut pas être ajouté deux fois à une carte.
-La dernière colonne du board signifie « terminé » : y déplacer une carte la marque comme faite, l'en sortir la rouvre.
-Supprimer une carte libère celles qu'elle bloquait.
-Un board et une carte doivent avoir un titre non vide.
+- Une carte est bloquée tant qu'au moins un de ses bloqueurs n'est pas terminé.
+- Une carte bloquée ne peut pas passer en « In Progress » ni arriver dans la dernière colonne.
+- Pas de cycle : une carte ne peut pas se bloquer elle-même, ni directement ni indirectement.
+- Pas de doublon : le même bloqueur ne peut pas être ajouté deux fois à une carte.
+- La dernière colonne du board signifie « terminé » : y déplacer une carte la marque comme faite, l'en sortir la rouvre.
+- Supprimer une carte libère celles qu'elle bloquait.
+- Un board et une carte doivent avoir un titre non vide.
+- Une carte a une priorité (Basse, Normale, Haute, Urgente), Normale par défaut.
 
 ## Stack
 
-.NET 10, EF Core, PostgreSQL, xUnit, ASP.NET Core minimal API, Blazor WebAssembly, Bootstrap, Docker Compose, Caddy.
+.NET 10, EF Core, PostgreSQL, xUnit, ASP.NET Core minimal API, Blazor WebAssembly, Bootstrap, Docker Compose, Cadd, GitHub Actions.
 
 ## Prérequis
 
-.NET 10 SDK
-Docker
-Optionnel, pour créer de nouvelles migrations : dotnet tool install --global dotnet-ef
+- .NET 10 SDK
+- Docker
+- Optionnel, pour créer de nouvelles migrations : dotnet tool install --global dotnet-ef
 
 ## Lancer en développement
 
@@ -35,6 +36,7 @@ dotnet run --project Kanban.Web           # http://localhost:5136
 ```
 
 Lancer les tests (le PostgreSQL de développement doit tourner, les tests utilisent la base kanban_test) :
+La CI GitHub Actions lance les mêmes tests à chaque push, avec un PostgreSQL de service.
 
 ```bash
 dotnet test
@@ -64,7 +66,7 @@ L'application tourne sur un VPS, avec Docker Compose :
 Mise à jour manuelle:
 
 ```bash
-  git pull
+git pull
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
@@ -77,12 +79,12 @@ docker compose -f docker-compose.prod.yml up -d --build
 | GET | `/boards/{id}`                                          | Lit un board avec ses colonnes et ses cartes |
 | POST | `/boards/{boardId}/cards`                               | Ajoute une carte                             |
 | POST | `/boards/{boardId}/cards/{cardId}/move`                 | Déplace une carte                            |
-| POST | `/boards/{boardId}/cards/{cardId}/priority`             | Modifier la priorité d'une carte              |
+| POST | `/boards/{boardId}/cards/{cardId}/priority`             | Change la priorité d'une carte              |
 | DELETE | `/boards/{boardId}/cards/{cardId}`                      | Supprime une carte                           |
 | POST | `/boards/{boardId}/cards/{cardId}/blockers`             | Ajoute un bloqueur                           |
 | DELETE | `/boards/{boardId}/cards/{cardId}/blockers/{blockerId}` | Supprime un bloqueur                         |
 
-Les erreurs suivent une convention simple : 400 pour une donnée invalide (titre vide), 404 pour un board ou une carte introuvable, 409 pour une règle métier violée (déplacement d'une carte bloquée, cycle, doublon).
+Les erreurs suivent une convention simple : 400 pour une donnée invalide (titre vide, priorité inconnue), 404 pour un board ou une carte introuvable, 409 pour une règle métier violée (déplacement d'une carte bloquée, cycle, doublon).
 
 Des exemples de requêtes se trouvent dans Kanban.Api/Kanban.Api.http.
 
@@ -100,4 +102,4 @@ Des exemples de requêtes se trouvent dans Kanban.Api/Kanban.Api.http.
 - Les titres de cartes ne sont pas uniques.
 - Le front répète le même schéma d'appel API et de gestion d'erreur dans plusieurs méthodes.
 - Pas de sauvegarde automatique de la base de production.
-- Déploiement manuel, sans intégration continue.
+- Le déploiement est manuel
