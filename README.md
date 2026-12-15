@@ -16,6 +16,7 @@ Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour 
 - Supprimer une carte libère celles qu'elle bloquait.
 - Un board et une carte doivent avoir un titre non vide.
 - Une carte a une priorité (Basse, Normale, Haute, Urgente), Normale par défaut.
+- Une carte dont la date d'échéance est dépassée est indiquée comme "en retard" (fond jaune). Une date d'échéance ne peut pas être mise dans le passé
 
 ## Stack
 
@@ -74,7 +75,8 @@ Mise en ligne : poser un tag `vX.Y.Z` sur GitHub lance le workflow CI. Si les te
 | GET | `/boards/{id}`                                          | Lit un board avec ses colonnes et ses cartes |
 | POST | `/boards/{boardId}/cards`                               | Ajoute une carte                             |
 | POST | `/boards/{boardId}/cards/{cardId}/move`                 | Déplace une carte                            |
-| POST | `/boards/{boardId}/cards/{cardId}/priority`             | Change la priorité d'une carte              |
+| POST | `/boards/{boardId}/cards/{cardId}/priority`             | Change la priorité d'une carte               |
+| POST | `/boards/{boardId}/cards/{cardId}/limit-date`           | Change la date d'échéance d'une carte        |
 | DELETE | `/boards/{boardId}/cards/{cardId}`                      | Supprime une carte                           |
 | POST | `/boards/{boardId}/cards/{cardId}/blockers`             | Ajoute un bloqueur                           |
 | DELETE | `/boards/{boardId}/cards/{cardId}/blockers/{blockerId}` | Supprime un bloqueur                         |
@@ -97,3 +99,5 @@ Des exemples de requêtes se trouvent dans Kanban.Api/Kanban.Api.http.
 - Les titres de cartes ne sont pas uniques.
 - Le front répète le même schéma d'appel API et de gestion d'erreur dans plusieurs méthodes.
 - Pas de sauvegarde automatique de la base de production.
+- La date du jour est celle du serveur
+- Une date limite absente avec champs vide est considéré comme null dans la requête et donc retire la date
