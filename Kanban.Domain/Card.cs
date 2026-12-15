@@ -13,6 +13,19 @@ public class Card
     public DateOnly? LimitDate { get; private set; } = null;
     public bool IsDone { get; private set; }
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
+    public bool IsOverdue(DateOnly today)
+    {
+        if (LimitDate is null)
+            return false;
+        
+        if (IsDone)
+            return false;
+
+        if (LimitDate < today)
+            return true;
+        
+        return false;
+    }
 
     private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
     public IReadOnlyList<Card> Blockers => _blockers;
@@ -59,19 +72,5 @@ public class Card
             throw new ArgumentException("A limit date cannot be in the past");
         
         LimitDate = limitDate;
-    }
-    
-    public bool IsOverdue(DateOnly today)
-    {
-        if (LimitDate is null)
-            return false;
-        
-        if (IsDone)
-            return false;
-
-        if (LimitDate < today)
-            return true;
-        
-        return false;
     }
 }
