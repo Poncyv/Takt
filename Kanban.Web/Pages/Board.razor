@@ -39,7 +39,7 @@ else if (_board is not null)
                 @foreach (var card in column.Cards)
                 {
                     <div class="card mb-2 shadow-sm">
-                        <div class="card-body">
+                        <div class="card-body @(card.IsOverdue ? "bg-warning-subtle border border-warning-subtle" : "")">
                             <div class="d-flex justify-content-between align-items-start">
                                 <h6 class="card-title">@card.Title</h6>
                                 @if (card.IsBlocked)
