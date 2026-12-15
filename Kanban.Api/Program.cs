@@ -62,6 +62,8 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
     if (board is null)
         return Results.NotFound();
 
+    var today = DateOnly.FromDateTime(DateTime.Today);
+
     var dto = new BoardDto(
         board.Id,
         board.Title,
@@ -74,6 +76,7 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
                         card.Title,
                         card.Priority.ToString(),
                         card.LimitDate,
+                        card.IsOverdue(today),
                         card.IsDone,
                         card.IsBlocked,
                         card.Blockers.Select(
