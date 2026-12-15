@@ -47,6 +47,14 @@ else if (_board is not null)
                                     <span class="badge rounded-pill border bg-danger-subtle text-danger-emphasis border-danger-subtle fw-normal">Bloquée</span>
                                 }
                             </div>
+                            <div class="row">
+                                <div class="col">
+                                    <label class="form-control-label text-body-tertiary" for="limitDate">Date limite :</label>
+                                </div>
+                                <div class="col">
+                                    <input type="date" class="form-control form-control-sm bg-body-tertiary" id="limitDate" value="@card.LimitDate?.ToString("yyyy-MM-dd")" min="@DateTime.Today" @onchange="e => ChangeLimitDate(card, e)" />
+                                </div>
+                            </div>
                             <select class="form-select form-select-sm bg-body-tertiary mt-2" value="@card.Priority" @onchange="e => ChangePriority(card, e)">
                                 @foreach (var priority in PriorityNames.All)
                                 {
@@ -237,6 +245,54 @@ else if (_board is not null)
         catch (HttpRequestException)
         {
             _error = "Impossible de changer la priorité";
+        }
+    }
+
+    private async Task ChangeLimitDate(CardDto card, ChangeEventArgs args)
+    {
+        var text = args.Value?.ToString();
+        DateOnly? limitDate = null;
+
+        if (!string.IsNullOrEmpty(text))
+        {
+            if (!DateOnly.TryParse(text, out var parsed))
+            {
+                _error = "Date invalide";
+
+                return;
+            }
+
+            limitDate = parsed;
+        }
+
+        _error = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{Id}/cards/{card.Id}/limit-date", new ChangeCardLimitDateRequest(limitDate));
+            
+            if (response.StatusCode == HttpStatusCode.BadRequest)
+            {
+                _error = "La date limite ne peut pas être dans le passé";
+                await LoadBoard();
+
+                return;
+            }
+            
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                _error = "Cette carte n'existe plus";
+                await LoadBoard();
+
+                return;
+            }
+
+            response.EnsureSuccessStatusCode();
+            await LoadBoard();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de modifier la date de la carte";
         }
     }
 
