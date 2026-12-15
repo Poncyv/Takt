@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices.Marshalling;
+
 namespace Kanban.Domain;
 
 public class Card
@@ -57,5 +59,19 @@ public class Card
             throw new ArgumentException("A limit date cannot be in the past");
         
         LimitDate = limitDate;
+    }
+    
+    public bool IsOverdue(DateOnly today)
+    {
+        if (LimitDate is null)
+            return false;
+        
+        if (IsDone)
+            return false;
+
+        if (LimitDate < today)
+            return true;
+        
+        return false;
     }
 }

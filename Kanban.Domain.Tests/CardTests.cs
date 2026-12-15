@@ -177,4 +177,53 @@ public class CardTests
         
         Assert.Equal(limitDate, a.LimitDate);
     }
+
+    [Fact]
+    public void A_card_without_limit_date_is_not_overdue()
+    {
+        var a = new Card("A");
+        var today = new DateOnly(2026, 12, 14);
+        
+        Assert.False(a.IsOverdue(today));
+    }
+
+    [Fact]
+    public void A_card_with_a_date_before_today_is_overdue()
+    {
+        var a = new Card("A");
+        var dayItWasSet = new DateOnly(2026, 12, 1);
+        var limitDate = dayItWasSet.AddDays(3);
+        
+        a.ChangeLimitDate(limitDate, dayItWasSet);
+        
+        var today = new DateOnly(2026, 12, 12);
+        
+        Assert.True(a.IsOverdue(today));
+    }
+
+    [Fact]
+    public void A_card_with_a_date_set_today_is_not_overdue()
+    {
+        var a = new Card("A");
+        var today =  new DateOnly(2026, 12, 1);
+        
+        a.ChangeLimitDate(today, today);
+        
+        Assert.False(a.IsOverdue(today));
+    }
+
+    [Fact]
+    public void A_finished_card_is_not_overdue()
+    {
+        var a = new Card("A");
+        var dayItWasSet = new DateOnly(2026, 12, 1);
+        var limitDate = dayItWasSet.AddDays(2);
+        
+        a.MarkAsDone();
+        a.ChangeLimitDate(limitDate, dayItWasSet);
+        
+        var today = new DateOnly(2026, 12, 12);
+        
+        Assert.False(a.IsOverdue(today));
+    }
 }
