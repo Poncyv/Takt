@@ -105,6 +105,9 @@ public class Card
 
     public void UncheckSubTask(Guid id)
     {
+        if (IsDone)
+            throw new InvalidOperationException("A completed card can't have new sub tasks");
+        
         var subTask = FindSubTask(id);
         
         subTask.Uncheck();

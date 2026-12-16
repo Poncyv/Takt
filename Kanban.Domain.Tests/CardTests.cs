@@ -321,11 +321,27 @@ public class CardTests
         
         a.AddSubTask("Changer l'huile");
         
-        var subtask = a.SubTasks.First();
+        var subTask = a.SubTasks.First();
         
         a.MarkAsDone();
 
-        Assert.Throws<InvalidOperationException>(() => a.CheckSubTask(subtask.Id));
-        Assert.False(subtask.IsCompleted);
+        Assert.Throws<InvalidOperationException>(() => a.CheckSubTask(subTask.Id));
+        Assert.False(subTask.IsCompleted);
+    }
+    
+    [Fact]
+    public void A_sub_task_can_not_be_unchecked_on_a_completed_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subTask = a.SubTasks.First();
+        
+        a.CheckSubTask(subTask.Id);
+        a.MarkAsDone();
+
+        Assert.Throws<InvalidOperationException>(() => a.UncheckSubTask(subTask.Id));
+        Assert.True(subTask.IsCompleted);
     }
 }
