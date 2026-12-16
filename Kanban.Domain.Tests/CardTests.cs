@@ -284,4 +284,21 @@ public class CardTests
         
         Assert.False(subtask.IsCompleted);
     }
+
+    [Fact]
+    public void A_sub_task_can_be_deleted()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        a.AddSubTask("Vérifier les freins");
+        
+        var subtask = a.SubTasks.First();
+        
+        a.RemoveSubTask(subtask.Id);
+        
+        var secondSubtask = Assert.Single(a.SubTasks);
+        
+        Assert.Equal("Vérifier les freins", secondSubtask.Title);
+    }
 }

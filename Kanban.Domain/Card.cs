@@ -103,4 +103,11 @@ public class Card
         
         subTask.Uncheck();
     }
+
+    public void RemoveSubTask(Guid id)
+    {
+        var subTask = FindSubTask(id);
+
+        _subTasks.Remove(subTask);
+    }
 }
