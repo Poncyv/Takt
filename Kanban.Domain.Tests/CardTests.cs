@@ -247,4 +247,18 @@ public class CardTests
         Assert.Equal("Changer l'huile", subTask.Title);
         Assert.False(subTask.IsCompleted);
     }
+
+    [Fact]
+    public void A_sub_task_can_be_checked()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subtask = Assert.Single(a.SubTasks);
+        
+        a.CheckSubTask(subtask.Id);
+        
+        Assert.True(subtask.IsCompleted);
+    }
 }

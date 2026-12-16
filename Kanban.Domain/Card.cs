@@ -79,4 +79,11 @@ public class Card
     {
         _subTasks.Add(new SubTask(title));
     }
+    
+    public void CheckSubTask(Guid id)
+    {
+        var subTask = _subTasks.FirstOrDefault(x => x.Id == id);
+        
+        subTask.Check();
+    }
 }
