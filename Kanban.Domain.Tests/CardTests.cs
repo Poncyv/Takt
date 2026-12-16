@@ -313,4 +313,19 @@ public class CardTests
         Assert.Throws<InvalidOperationException>(() => a.AddSubTask("Changer l'huile"));
         Assert.Single(a.SubTasks);
     }
+    
+    [Fact]
+    public void A_sub_task_can_not_be_checked_on_a_completed_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subtask = a.SubTasks.First();
+        
+        a.MarkAsDone();
+
+        Assert.Throws<InvalidOperationException>(() => a.CheckSubTask(subtask.Id));
+        Assert.False(subtask.IsCompleted);
+    }
 }
