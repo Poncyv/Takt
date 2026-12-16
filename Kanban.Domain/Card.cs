@@ -77,6 +77,9 @@ public class Card
 
     public void AddSubTask(string title)
     {
+        if (IsDone)
+            throw new InvalidOperationException("A completed card can't have new sub tasks");
+            
         _subTasks.Add(new SubTask(title));
     }
 

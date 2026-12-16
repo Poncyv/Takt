@@ -301,4 +301,16 @@ public class CardTests
         
         Assert.Equal("Vérifier les freins", secondSubtask.Title);
     }
+    
+    [Fact]
+    public void A_sub_task_can_not_be_added_to_a_completed_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Vérifier les freins");
+        a.MarkAsDone();
+        
+        Assert.Throws<InvalidOperationException>(() => a.AddSubTask("Changer l'huile"));
+        Assert.Single(a.SubTasks);
+    }
 }
