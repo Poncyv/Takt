@@ -11,21 +11,7 @@ public class Card
     public DateOnly? LimitDate { get; private set; } = null;
     public bool IsDone { get; private set; }
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
-    public bool IsOverdue(DateOnly today)
-    {
-        if (LimitDate is null)
-            return false;
-        
-        if (IsDone)
-            return false;
-
-        if (LimitDate < today)
-            return true;
-        
-        return false;
-    }
-
-    private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
+    
     public IReadOnlyList<Card> Blockers => _blockers;
     public IReadOnlyList<SubTask> SubTasks => _subTasks;
     
@@ -37,6 +23,24 @@ public class Card
             throw new ArgumentException("Card title cannot be null or whitespace");
         
         Title = title;
+    }
+    
+    private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
+    
+    private SubTask FindSubTask(Guid id)
+    {
+        var subTask = _subTasks.FirstOrDefault(x => x.Id == id);
+        
+        if (subTask is null)
+            throw new ArgumentException("Sub task not found");
+
+        return subTask;
+    }
+
+    private void EnsureNotDone()
+    {
+        if (IsDone)
+            throw new InvalidOperationException("A completed card can't be modified");
     }
     
     public void MarkAsDone() => IsDone = true;
@@ -72,28 +76,26 @@ public class Card
         
         LimitDate = limitDate;
     }
+    
+    public bool IsOverdue(DateOnly today)
+    {
+        if (LimitDate is null)
+            return false;
+        
+        if (IsDone)
+            return false;
+
+        if (LimitDate < today)
+            return true;
+        
+        return false;
+    }
 
     public void AddSubTask(string title)
     {
         EnsureNotDone();
             
         _subTasks.Add(new SubTask(title));
-    }
-
-    private SubTask FindSubTask(Guid id)
-    {
-        var subTask = _subTasks.FirstOrDefault(x => x.Id == id);
-        
-        if (subTask is null)
-            throw new ArgumentException("Sub task not found");
-
-        return subTask;
-    }
-
-    private void EnsureNotDone()
-    {
-        if (IsDone)
-            throw new InvalidOperationException("A completed card can't be modified");
     }
     
     public void CheckSubTask(Guid id)
