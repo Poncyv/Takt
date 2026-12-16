@@ -79,23 +79,27 @@ public class Card
     {
         _subTasks.Add(new SubTask(title));
     }
-    
-    public void CheckSubTask(Guid id)
+
+    private SubTask FindSubTask(Guid id)
     {
         var subTask = _subTasks.FirstOrDefault(x => x.Id == id);
         
         if (subTask is null)
             throw new ArgumentException("Sub task not found");
+
+        return subTask;
+    }
+    
+    public void CheckSubTask(Guid id)
+    {
+        var subTask = FindSubTask(id);
         
         subTask.Check();
     }
 
     public void UncheckSubTask(Guid id)
     {
-        var subTask = _subTasks.FirstOrDefault(x => x.Id == id);
-        
-        if (subTask is null)
-            throw new ArgumentException("Sub task not found");
+        var subTask = FindSubTask(id);
         
         subTask.Uncheck();
     }
