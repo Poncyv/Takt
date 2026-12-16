@@ -247,6 +247,14 @@ public class CardTests
         Assert.Equal("Changer l'huile", subTask.Title);
         Assert.False(subTask.IsCompleted);
     }
+    
+    [Fact]
+    public void An_unknown_sub_task_can_not_be_checked()
+    {
+        var a = new Card("A");
+        
+        Assert.Throws<ArgumentException>(() => a.CheckSubTask(Guid.NewGuid()));
+    }
 
     [Fact]
     public void A_sub_task_can_be_checked()
@@ -263,10 +271,17 @@ public class CardTests
     }
 
     [Fact]
-    public void An_unknown_sub_task_can_not_be_checked()
+    public void A_sub_task_checked_can_be_unchecked()
     {
-        var a = new Card("A");
+        var  a = new Card("A");
         
-        Assert.Throws<ArgumentException>(() => a.CheckSubTask(Guid.NewGuid()));
+        a.AddSubTask("Changer l'huile");
+        
+        var subtask = Assert.Single(a.SubTasks);
+        
+        a.CheckSubTask(subtask.Id);
+        a.UncheckSubTask(subtask.Id);
+        
+        Assert.False(subtask.IsCompleted);
     }
 }

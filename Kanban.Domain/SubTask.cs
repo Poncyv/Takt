@@ -17,4 +17,9 @@ public class SubTask
     {
         IsCompleted = true;
     }
+
+    internal void Uncheck()
+    {
+        IsCompleted = false;
+    }
 }
