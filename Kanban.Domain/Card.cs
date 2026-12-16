@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices.Marshalling;
-
 namespace Kanban.Domain;
 
 public class Card
@@ -77,8 +75,7 @@ public class Card
 
     public void AddSubTask(string title)
     {
-        if (IsDone)
-            throw new InvalidOperationException("A completed card can't have new sub tasks");
+        EnsureNotDone();
             
         _subTasks.Add(new SubTask(title));
     }
@@ -92,11 +89,16 @@ public class Card
 
         return subTask;
     }
+
+    private void EnsureNotDone()
+    {
+        if (IsDone)
+            throw new InvalidOperationException("A completed card can't be modified");
+    }
     
     public void CheckSubTask(Guid id)
     {
-        if (IsDone)
-            throw new InvalidOperationException("A completed card can't have new sub tasks");
+        EnsureNotDone();
         
         var subTask = FindSubTask(id);
         
@@ -105,8 +107,7 @@ public class Card
 
     public void UncheckSubTask(Guid id)
     {
-        if (IsDone)
-            throw new InvalidOperationException("A completed card can't have new sub tasks");
+        EnsureNotDone();
         
         var subTask = FindSubTask(id);
         
