@@ -346,4 +346,33 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:gui
     
     return Results.NoContent();
 });
+app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:guid}/delete", (Guid boardId, Guid cardId, Guid subTaskId, BoardRepository repository) =>
+{
+    var board = repository.Load(boardId);
+        
+    if (board is null)
+        return Results.NotFound();
+        
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+        
+    if (card is null)
+        return Results.NotFound();
+    
+    try
+    {
+        card.RemoveSubTask(subTaskId);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+    
+    repository.SaveChanges();
+    
+    return Results.NoContent();
+});
 app.Run();
