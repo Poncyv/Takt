@@ -261,4 +261,12 @@ public class CardTests
         
         Assert.True(subtask.IsCompleted);
     }
+
+    [Fact]
+    public void An_unknown_sub_task_can_not_be_checked()
+    {
+        var a = new Card("A");
+        
+        Assert.Throws<ArgumentException>(() => a.CheckSubTask(Guid.NewGuid()));
+    }
 }

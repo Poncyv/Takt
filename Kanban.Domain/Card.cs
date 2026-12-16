@@ -84,6 +84,9 @@ public class Card
     {
         var subTask = _subTasks.FirstOrDefault(x => x.Id == id);
         
+        if (subTask is null)
+            throw new ArgumentException("Sub task not found");
+        
         subTask.Check();
     }
 }
