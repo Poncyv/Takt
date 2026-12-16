@@ -51,7 +51,22 @@ public class KanbanDbContext : DbContext
                 .WithMany()
                 .UsingEntity(j => j.ToTable("CardBlockers"));
 
+            card.HasMany(c => c.SubTasks)
+                .WithOne()
+                .HasForeignKey("CardId")
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            card.Navigation(c => c.SubTasks)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+
             card.Ignore(c => c.Blockers);
+        });
+
+        modelBuilder.Entity<SubTask>(subTask =>
+        {
+            subTask.ToTable("SubTasks");
+            subTask.Property(s => s.Id).ValueGeneratedNever();
         });
     }
 }

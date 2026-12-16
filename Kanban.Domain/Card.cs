@@ -94,8 +94,12 @@ public class Card
     public void AddSubTask(string title)
     {
         EnsureNotDone();
+        var subTask = new SubTask(title)
+        {
+            Position = _subTasks.Count == 0 ? 0 : _subTasks.Max(x => x.Position) + 1,
+        };
             
-        _subTasks.Add(new SubTask(title));
+        _subTasks.Add(subTask);
     }
     
     public void CheckSubTask(Guid id)
