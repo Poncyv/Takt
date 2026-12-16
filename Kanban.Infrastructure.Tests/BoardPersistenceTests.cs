@@ -406,4 +406,44 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.Equal(new[] {true, false, false}, card.SubTasks.Select(s => s.IsCompleted));
         }
     }
+
+    [Fact]
+    public void A_sub_task_added_to_a_loaded_card_is_saved()
+    {
+        var board = new Board("Mon board", new []{"Todo", "In Progress", "Done"});
+        var a = new Card("A");
+        
+        a.AddSubTask("Vérifier les freins");
+        
+        board.AddCard(a);
+        
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            context.Database.EnsureDeleted();
+            context.Database.Migrate();
+            
+            repository.Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            card.AddSubTask("Changer l'huile");
+            
+            repository.SaveChanges();
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            Assert.Equal(new[] {"Vérifier les freins", "Changer l'huile"}, card.SubTasks.Select(s => s.Title));
+        }
+    }
 }
