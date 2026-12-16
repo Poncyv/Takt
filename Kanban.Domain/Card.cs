@@ -118,6 +118,8 @@ public class Card
 
     public void RemoveSubTask(Guid id)
     {
+        EnsureNotDone();
+        
         var subTask = FindSubTask(id);
 
         _subTasks.Remove(subTask);

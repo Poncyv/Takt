@@ -344,4 +344,19 @@ public class CardTests
         Assert.Throws<InvalidOperationException>(() => a.UncheckSubTask(subTask.Id));
         Assert.True(subTask.IsCompleted);
     }
+    
+    [Fact]
+    public void A_sub_task_can_not_be_removed_from_a_completed_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subTask = a.SubTasks.First();
+        
+        a.MarkAsDone();
+        
+        Assert.Throws<InvalidOperationException>(() => a.RemoveSubTask(subTask.Id));
+        Assert.Single(a.SubTasks);
+    }
 }
