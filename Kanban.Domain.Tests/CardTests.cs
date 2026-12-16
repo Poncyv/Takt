@@ -234,4 +234,17 @@ public class CardTests
         
         Assert.Empty(a.SubTasks);
     }
+
+    [Fact]
+    public void A_sub_task_can_be_added_to_a_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+
+        var subTask = Assert.Single(a.SubTasks);
+        
+        Assert.Equal("Changer l'huile", subTask.Title);
+        Assert.False(subTask.IsCompleted);
+    }
 }

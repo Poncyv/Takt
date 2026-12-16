@@ -74,4 +74,9 @@ public class Card
         
         LimitDate = limitDate;
     }
+
+    public void AddSubTask(string title)
+    {
+        _subTasks.Add(new SubTask(title));
+    }
 }
