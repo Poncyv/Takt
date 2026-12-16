@@ -40,7 +40,7 @@ public class Card
     private void EnsureNotDone()
     {
         if (IsDone)
-            throw new InvalidOperationException("A completed card can't be modified");
+            throw new InvalidOperationException("The sub tasks of a completed card can't be modified");
     }
     
     public void MarkAsDone() => IsDone = true;
