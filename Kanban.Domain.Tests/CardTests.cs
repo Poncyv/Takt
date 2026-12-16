@@ -226,4 +226,12 @@ public class CardTests
         
         Assert.False(a.IsOverdue(today));
     }
+
+    [Fact]
+    public void A_new_card_has_no_sub_tasks()
+    {
+        var a = new Card("A");
+        
+        Assert.Empty(a.SubTasks);
+    }
 }

@@ -4,8 +4,8 @@ namespace Kanban.Domain;
 
 public class Card
 {
-    
     private readonly List<Card> _blockers = new();
+    private readonly List<SubTask> _subTasks = new();
     
     public Guid Id { get; private set; } = Guid.NewGuid();
     public string Title { get; private set; } = String.Empty;
@@ -29,6 +29,7 @@ public class Card
 
     private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
     public IReadOnlyList<Card> Blockers => _blockers;
+    public IReadOnlyList<SubTask> SubTasks => _subTasks;
     
     private Card() {}
 
