@@ -14,7 +14,7 @@ Content-Type: application/json
 
 { "title": "Coucou" }
 ###
-POST http://localhost:5170/boards/dc52cb6d-fb8a-48e8-b2b8-34792af565dc/cards/e53f71fc-20bf-49b9-ad66-b2a44ab50c22/move
+POST http://localhost:5170/boards/dc52cb6d-fb8a-48e8-b2b8-34792af565dc/cards/4162c692-c95f-4243-b41d-b9acd982fecf/move
 Content-Type: application/json
 
 { "destination": "Done" }
@@ -58,3 +58,12 @@ POST http://localhost:5170/boards/dc52cb6d-fb8a-48e8-b2b8-34792af565dc/cards/b58
 Content-Type: application/json
 
 { "limitDate":  "2025-05-12" }
+###
+GET http://localhost:5170/boards/dc52cb6d-fb8a-48e8-b2b8-34792af565dc
+###
+POST http://localhost:5170/boards/dc52cb6d-fb8a-48e8-b2b8-34792af565dc/cards/4162c692-c95f-4243-b41d-b9acd982fecf/sub-tasks
+Content-Type: application/json
+
+{ "title":  "" }
+###
+POST http://localhost:5170/boards/dc52cb6d-fb8a-48e8-b2b8-34792af565dc/cards/b586e175-eceb-4116-a24a-b6c2c01fc1ea/sub-tasks/338ab400-f40e-457c-b69f-13672b97c4ed/uncheck
