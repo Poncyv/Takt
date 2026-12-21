@@ -346,7 +346,7 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:gui
     
     return Results.NoContent();
 });
-app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:guid}/delete", (Guid boardId, Guid cardId, Guid subTaskId, BoardRepository repository) =>
+app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:guid}", (Guid boardId, Guid cardId, Guid subTaskId, BoardRepository repository) =>
 {
     var board = repository.Load(boardId);
         
