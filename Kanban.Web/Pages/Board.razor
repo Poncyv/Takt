@@ -77,10 +77,15 @@ else if (_board is not null)
 
                                     @foreach (var subTask in card.SubTasks)
                                     {
-                                        <div class="form-check mx-4 my-2">
-                                            <input class="form-check-input" type="checkbox" id="@subTask.Id" checked="@subTask.IsCompleted" disabled="@card.IsDone" @onchange="e => ToggleSubTask(card, subTask, (bool)e.Value!)" />
-                                            <label class="form-check-label" for="@subTask.Id">@subTask.Title</label>
+                                        <div class="d-flex">
+                                            <div class="form-check mx-4 my-2">
+                                                <input class="form-check-input" type="checkbox" id="@subTask.Id" checked="@subTask.IsCompleted" disabled="@card.IsDone" @onchange="e => ToggleSubTask(card, subTask, (bool)e.Value!)" />
+                                                <label class="form-check-label" for="@subTask.Id">@subTask.Title</label>
+                                                
+                                            </div>
+                                            <button class="btn btn-sm btn-link text-secondary ms-auto" title="Supprimer la sous-tâche" aria-label="Supprimer la sous-tâche" @onclick="() => DeleteSubTask(card, subTask)"><i class="bi bi-trash"></i></button>
                                         </div>
+                                        
                                     }
                                 </details>
                                 <div class="px-3">
@@ -440,6 +445,31 @@ else if (_board is not null)
 
             if (response.StatusCode == HttpStatusCode.NoContent)
                 _newSubTasksTitles.Remove(card.Id);
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de joindre le serveur";
+        }
+
+        await LoadBoard();
+    }
+
+    private async Task DeleteSubTask(CardDto card, SubTaskDto subTask)
+    {
+        _error = null;
+
+        try
+        {
+            var response = await Http.DeleteAsync($"boards/{Id}/cards/{card.Id}/sub-tasks/{subTask.Id}");
+
+            _error = response.StatusCode switch
+            {
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.BadRequest => "Cette sous-tâche n'existe plus",
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                HttpStatusCode.Conflict => "Une carte terminée ne peut plus changer ses sous-tâches",
+                _ => "Erreur inattendue"
+            };
         }
         catch (HttpRequestException)
         {
