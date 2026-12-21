@@ -226,4 +226,137 @@ public class CardTests
         
         Assert.False(a.IsOverdue(today));
     }
+
+    [Fact]
+    public void A_new_card_has_no_sub_tasks()
+    {
+        var a = new Card("A");
+        
+        Assert.Empty(a.SubTasks);
+    }
+
+    [Fact]
+    public void A_sub_task_can_be_added_to_a_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+
+        var subTask = Assert.Single(a.SubTasks);
+        
+        Assert.Equal("Changer l'huile", subTask.Title);
+        Assert.False(subTask.IsCompleted);
+    }
+    
+    [Fact]
+    public void An_unknown_sub_task_can_not_be_checked()
+    {
+        var a = new Card("A");
+        
+        Assert.Throws<ArgumentException>(() => a.CheckSubTask(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void A_sub_task_can_be_checked()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subtask = Assert.Single(a.SubTasks);
+        
+        a.CheckSubTask(subtask.Id);
+        
+        Assert.True(subtask.IsCompleted);
+    }
+
+    [Fact]
+    public void A_sub_task_checked_can_be_unchecked()
+    {
+        var  a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subtask = Assert.Single(a.SubTasks);
+        
+        a.CheckSubTask(subtask.Id);
+        a.UncheckSubTask(subtask.Id);
+        
+        Assert.False(subtask.IsCompleted);
+    }
+
+    [Fact]
+    public void A_sub_task_can_be_deleted()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        a.AddSubTask("Vérifier les freins");
+        
+        var subtask = a.SubTasks.First();
+        
+        a.RemoveSubTask(subtask.Id);
+        
+        var secondSubtask = Assert.Single(a.SubTasks);
+        
+        Assert.Equal("Vérifier les freins", secondSubtask.Title);
+    }
+    
+    [Fact]
+    public void A_sub_task_can_not_be_added_to_a_completed_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Vérifier les freins");
+        a.MarkAsDone();
+        
+        Assert.Throws<InvalidOperationException>(() => a.AddSubTask("Changer l'huile"));
+        Assert.Single(a.SubTasks);
+    }
+    
+    [Fact]
+    public void A_sub_task_can_not_be_checked_on_a_completed_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subTask = a.SubTasks.First();
+        
+        a.MarkAsDone();
+
+        Assert.Throws<InvalidOperationException>(() => a.CheckSubTask(subTask.Id));
+        Assert.False(subTask.IsCompleted);
+    }
+    
+    [Fact]
+    public void A_sub_task_can_not_be_unchecked_on_a_completed_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subTask = a.SubTasks.First();
+        
+        a.CheckSubTask(subTask.Id);
+        a.MarkAsDone();
+
+        Assert.Throws<InvalidOperationException>(() => a.UncheckSubTask(subTask.Id));
+        Assert.True(subTask.IsCompleted);
+    }
+    
+    [Fact]
+    public void A_sub_task_can_not_be_removed_from_a_completed_card()
+    {
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subTask = a.SubTasks.First();
+        
+        a.MarkAsDone();
+        
+        Assert.Throws<InvalidOperationException>(() => a.RemoveSubTask(subTask.Id));
+        Assert.Single(a.SubTasks);
+    }
 }

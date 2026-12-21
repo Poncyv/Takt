@@ -101,6 +101,31 @@ namespace Kanban.Infrastructure.Migrations
                     b.ToTable("Column");
                 });
 
+            modelBuilder.Entity("Kanban.Domain.SubTask", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardId");
+
+                    b.ToTable("SubTasks", (string)null);
+                });
+
             modelBuilder.Entity("CardCard", b =>
                 {
                     b.HasOne("Kanban.Domain.Card", null)
@@ -133,9 +158,23 @@ namespace Kanban.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
+            modelBuilder.Entity("Kanban.Domain.SubTask", b =>
+                {
+                    b.HasOne("Kanban.Domain.Card", null)
+                        .WithMany("SubTasks")
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Kanban.Domain.Board", b =>
                 {
                     b.Navigation("Columns");
+                });
+
+            modelBuilder.Entity("Kanban.Domain.Card", b =>
+                {
+                    b.Navigation("SubTasks");
                 });
 
             modelBuilder.Entity("Kanban.Domain.Column", b =>

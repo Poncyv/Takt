@@ -370,4 +370,80 @@ public class BoardPersistenceTests : DatabaseTestBase
             Assert.Equal(limitDate, card.LimitDate);
         }
     }
+
+    [Fact]
+    public void Sub_tasks_of_a_card_are_saved_with_their_state_and_order()
+    {
+        var board = new Board("Mon board", new []{"Todo", "In Progress", "Done"});
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        a.AddSubTask("Vérifier les freins");
+        a.AddSubTask("Regarder aux bougies");
+        
+        var subTask = a.SubTasks.First();
+            
+        a.CheckSubTask(subTask.Id);
+        
+        board.AddCard(a);
+        
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            context.Database.EnsureDeleted();
+            context.Database.Migrate();
+            
+            repository.Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            Assert.Equal(new[] {"Changer l'huile", "Vérifier les freins", "Regarder aux bougies"}, card.SubTasks.Select(s => s.Title));
+            Assert.Equal(new[] {true, false, false}, card.SubTasks.Select(s => s.IsCompleted));
+        }
+    }
+
+    [Fact]
+    public void A_sub_task_added_to_a_loaded_card_is_saved()
+    {
+        var board = new Board("Mon board", new []{"Todo", "In Progress", "Done"});
+        var a = new Card("A");
+        
+        a.AddSubTask("Vérifier les freins");
+        
+        board.AddCard(a);
+        
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            context.Database.EnsureDeleted();
+            context.Database.Migrate();
+            
+            repository.Save(board);
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            card.AddSubTask("Changer l'huile");
+            
+            repository.SaveChanges();
+        }
+
+        using (var context = CreateKanbanDbContext())
+        {
+            var repository = new BoardRepository(context);
+            var loaded = repository.Load(board.Id);
+            var card = loaded.Columns.SelectMany(c => c.Cards).Single(c => c.Id == a.Id);
+            
+            Assert.Equal(new[] {"Vérifier les freins", "Changer l'huile"}, card.SubTasks.Select(s => s.Title));
+        }
+    }
 }

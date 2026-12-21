@@ -30,6 +30,11 @@ public class BoardRepository
             .SelectMany(c => c.Cards)
             .Select(c => c.Id)
             .ToList();
+        
+        _dbContext.Cards
+            .Where(c => cardIds.Contains(c.Id))
+            .Include(c => c.SubTasks.OrderBy(s => s.Position))
+            .Load();
 
          _dbContext.Cards
              .Where(c => cardIds.Contains(c.Id))

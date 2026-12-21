@@ -161,4 +161,50 @@ public class BoardTests
     {
         Assert.Throws<ArgumentException>(() => new Board("", new[] { "Todo", "In Progress", "Done" }));
     }
+
+    [Fact]
+    public void A_card_with_unchecked_sub_tasks_can_not_be_moved_to_the_last_column()
+    {
+        var board = new Board("Board", new []{"In Progress", "Done"});
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        board.AddCard(a);
+        
+        Assert.Throws<InvalidOperationException>(() => board.MoveCard(a, "Done"));
+        Assert.False(a.IsDone);
+        Assert.Equal("In Progress", board.ColumnOf(a).Title);
+    }
+
+    [Fact]
+    public void A_card_with_all_sub_tasks_completed_can_be_moved_to_the_last_column()
+    {
+        var board = new Board("Board", new []{"In Progress", "Done"});
+        var a = new Card("A");
+        
+        a.AddSubTask("Changer l'huile");
+        
+        var subTask = a.SubTasks.First();
+        
+        a.CheckSubTask(subTask.Id);
+        board.AddCard(a);
+        board.MoveCard(a, "Done");
+        
+        Assert.Equal("Done", board.ColumnOf(a).Title);
+        Assert.True(a.IsDone);
+    }
+    
+    [Fact]
+    public void A_card_with_unchecked_sub_tasks_can_be_moved_to_a_column_that_is_not_the_last()
+    {
+        var board = new Board("Board", new[] { "Todo", "In Progress", "Done" });
+        var a = new Card("A");
+
+        a.AddSubTask("Changer l'huile");
+        board.AddCard(a);
+
+        board.MoveCard(a, "In Progress");
+
+        Assert.Equal("In Progress", board.ColumnOf(a).Title);
+    }
 }

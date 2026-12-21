@@ -1,11 +1,9 @@
-using System.Runtime.InteropServices.Marshalling;
-
 namespace Kanban.Domain;
 
 public class Card
 {
-    
     private readonly List<Card> _blockers = new();
+    private readonly List<SubTask> _subTasks = new();
     
     public Guid Id { get; private set; } = Guid.NewGuid();
     public string Title { get; private set; } = String.Empty;
@@ -13,22 +11,9 @@ public class Card
     public DateOnly? LimitDate { get; private set; } = null;
     public bool IsDone { get; private set; }
     public bool IsBlocked => _blockers.Any(x => !x.IsDone);
-    public bool IsOverdue(DateOnly today)
-    {
-        if (LimitDate is null)
-            return false;
-        
-        if (IsDone)
-            return false;
-
-        if (LimitDate < today)
-            return true;
-        
-        return false;
-    }
-
-    private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
+    
     public IReadOnlyList<Card> Blockers => _blockers;
+    public IReadOnlyList<SubTask> SubTasks => _subTasks;
     
     private Card() {}
 
@@ -38,6 +23,24 @@ public class Card
             throw new ArgumentException("Card title cannot be null or whitespace");
         
         Title = title;
+    }
+    
+    private bool DependsOn(Card card) => _blockers.Any(c => c == card || c.DependsOn(card));
+    
+    private SubTask FindSubTask(Guid id)
+    {
+        var subTask = _subTasks.FirstOrDefault(x => x.Id == id);
+        
+        if (subTask is null)
+            throw new ArgumentException("Sub task not found");
+
+        return subTask;
+    }
+
+    private void EnsureNotDone()
+    {
+        if (IsDone)
+            throw new InvalidOperationException("The sub tasks of a completed card can't be modified");
     }
     
     public void MarkAsDone() => IsDone = true;
@@ -72,5 +75,57 @@ public class Card
             throw new ArgumentException("A limit date cannot be in the past");
         
         LimitDate = limitDate;
+    }
+    
+    public bool IsOverdue(DateOnly today)
+    {
+        if (LimitDate is null)
+            return false;
+        
+        if (IsDone)
+            return false;
+
+        if (LimitDate < today)
+            return true;
+        
+        return false;
+    }
+
+    public void AddSubTask(string title)
+    {
+        EnsureNotDone();
+        var subTask = new SubTask(title)
+        {
+            Position = _subTasks.Count == 0 ? 0 : _subTasks.Max(x => x.Position) + 1,
+        };
+            
+        _subTasks.Add(subTask);
+    }
+    
+    public void CheckSubTask(Guid id)
+    {
+        EnsureNotDone();
+        
+        var subTask = FindSubTask(id);
+        
+        subTask.Check();
+    }
+
+    public void UncheckSubTask(Guid id)
+    {
+        EnsureNotDone();
+        
+        var subTask = FindSubTask(id);
+        
+        subTask.Uncheck();
+    }
+
+    public void RemoveSubTask(Guid id)
+    {
+        EnsureNotDone();
+        
+        var subTask = FindSubTask(id);
+
+        _subTasks.Remove(subTask);
     }
 }

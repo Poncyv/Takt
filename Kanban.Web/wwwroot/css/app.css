@@ -135,3 +135,23 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+.subtasks > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.subtasks > summary::-webkit-details-marker {
+    display: none;
+}
+
+.subtasks > summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-right: 0.4rem;
+    transition: transform 0.15s;
+}
+
+.subtasks[open] > summary::before {
+    transform: rotate(90deg);
+}

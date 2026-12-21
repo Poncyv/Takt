@@ -81,6 +81,12 @@ app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
                         card.IsBlocked,
                         card.Blockers.Select(
                             c => c.Id)
+                            .ToList(),
+                        card.SubTasks.Select(
+                            sub => new SubTaskDto(
+                                sub.Id,
+                                sub.Title,
+                                sub.IsCompleted))
                             .ToList()))
                     .ToList()))
             .ToList());
@@ -253,5 +259,120 @@ app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/blockers/{blockerId:gu
         
         return Results.NoContent();
     });
+app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks", (Guid boardId, Guid cardId, AddSubTaskRequest request, BoardRepository repository) => 
+{
+    var board = repository.Load(boardId);
+        
+    if (board is null)
+        return Results.NotFound();
+        
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+        
+    if (card is null)
+        return Results.NotFound();
 
+    try
+    {
+        card.AddSubTask(request.Title);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+    
+    repository.SaveChanges();
+    
+    return Results.NoContent();
+});
+app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:guid}/check", (Guid boardId, Guid cardId, Guid subTaskId, BoardRepository repository) =>
+{
+    var board = repository.Load(boardId);
+        
+    if (board is null)
+        return Results.NotFound();
+        
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+        
+    if (card is null)
+        return Results.NotFound();
+    
+    try
+    {
+        card.CheckSubTask(subTaskId);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+    
+    repository.SaveChanges();
+    
+    return Results.NoContent();
+});
+app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:guid}/uncheck", (Guid boardId, Guid cardId, Guid subTaskId, BoardRepository repository) =>
+{
+    var board = repository.Load(boardId);
+        
+    if (board is null)
+        return Results.NotFound();
+        
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+        
+    if (card is null)
+        return Results.NotFound();
+    
+    try
+    {
+        card.UncheckSubTask(subTaskId);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+    
+    repository.SaveChanges();
+    
+    return Results.NoContent();
+});
+app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:guid}", (Guid boardId, Guid cardId, Guid subTaskId, BoardRepository repository) =>
+{
+    var board = repository.Load(boardId);
+        
+    if (board is null)
+        return Results.NotFound();
+        
+    var card = board.Columns.SelectMany(column => column.Cards).SingleOrDefault(c => c.Id == cardId);
+        
+    if (card is null)
+        return Results.NotFound();
+    
+    try
+    {
+        card.RemoveSubTask(subTaskId);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+    
+    repository.SaveChanges();
+    
+    return Results.NoContent();
+});
 app.Run();

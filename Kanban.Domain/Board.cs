@@ -36,6 +36,9 @@ public class Board
         if (card.IsBlocked && (destination == "In Progress" || destinationColumn == _columns.Last()))
             throw new InvalidOperationException("Cannot move a card who has blockers");
         
+        if (card.SubTasks.Any(s => !s.IsCompleted) && destinationColumn == _columns.Last())
+            throw new InvalidOperationException("Cannot complete a card with unchecked sub tasks");
+        
         var sourceColumn = ColumnOf(card);
         
 

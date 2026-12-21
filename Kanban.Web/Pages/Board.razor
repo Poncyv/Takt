@@ -61,6 +61,38 @@ else if (_board is not null)
                                     <option value="@priority">@Label(priority)</option>
                                 }
                             </select>
+                            @{
+                                var total = card.SubTasks.Count;
+                                var done = card.SubTasks.Count(t => t.IsCompleted);
+                            }
+                            <div class="mt-2 p-2">
+                                <details class="subtasks">
+                                    <summary class="text-body-tertiary h6 text-uppercase">
+                                        Sous-tâches
+                                        @if (total > 0)
+                                        {
+                                            <span>@done/@total</span>
+                                        }
+                                    </summary>
+
+                                    @foreach (var subTask in card.SubTasks)
+                                    {
+                                        <div class="d-flex">
+                                            <div class="form-check mx-4 my-2">
+                                                <input class="form-check-input" type="checkbox" id="@subTask.Id" checked="@subTask.IsCompleted" disabled="@card.IsDone" @onchange="e => ToggleSubTask(card, subTask, (bool)e.Value!)" />
+                                                <label class="form-check-label" for="@subTask.Id">@subTask.Title</label>
+                                                
+                                            </div>
+                                            <button class="btn btn-sm btn-link text-secondary ms-auto" title="Supprimer la sous-tâche" aria-label="Supprimer la sous-tâche" @onclick="() => DeleteSubTask(card, subTask)"><i class="bi bi-trash"></i></button>
+                                        </div>
+                                        
+                                    }
+                                </details>
+                                <div class="px-3">
+                                    <input class="form-control form-control-sm" type="text" placeholder="Ajouter une nouvelle sous-tâche" value="@(_newSubTasksTitles.GetValueOrDefault(card.Id, string.Empty))" @oninput="e => _newSubTasksTitles[card.Id] = e.Value?.ToString() ?? string.Empty" disabled="@card.IsDone" />
+                                    <button class="btn btn-sm btn-outline-secondary w-100 mt-2" title="Ajouter sous-tâche" @onclick="() => AddSubTask(card)" disabled="@card.IsDone">+</button>
+                                </div>
+                            </div>
                             @if (card.BlockerIds.Count > 0)
                             {
                                 <div class="mt-1">
@@ -112,6 +144,7 @@ else if (_board is not null)
     private BoardDto? _board;
     private string? _error;
     private string _newTitle = String.Empty;
+    private readonly Dictionary<Guid, string> _newSubTasksTitles = new();
 
     private IEnumerable<CardDto> _allCards => _board.Columns.SelectMany(c => c.Cards);
 
@@ -170,7 +203,9 @@ else if (_board is not null)
 
             if (response.StatusCode == HttpStatusCode.Conflict)
             {
-                _error = "Cette carte est bloquée : terminez d'abord ses bloqueurs";
+                _error = card.IsBlocked
+                    ? "Cette carte est bloquée : terminez d'abord ses bloqueurs"
+                    : "Cette carte a des sous-tâches non terminées : cochez-les d'abord";
 
                 return;
             }
@@ -355,5 +390,94 @@ else if (_board is not null)
         {
             _error = "Impossible de supprimer le bloqueur";
         }
+    }
+    
+    private async Task ToggleSubTask(CardDto card, SubTaskDto subTask, bool isChecked)
+    {
+        _error = null;
+
+        try
+        {
+            var route = isChecked ? "check" : "uncheck";
+            var response = await Http.PostAsync($"boards/{Id}/cards/{card.Id}/sub-tasks/{subTask.Id}/{route}", null);
+            
+            if (response.StatusCode == HttpStatusCode.BadRequest)
+            {
+                _error = "Impossible de modifier la sous-tâche";
+                await LoadBoard();
+
+                return;
+            }
+            
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                _error = "La sous-tâche n'existe pas";
+                await LoadBoard();
+
+                return;
+            }
+
+            response.EnsureSuccessStatusCode();
+            await LoadBoard();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de cocher/décocher la sous-tâche";
+        }
+    }
+
+    private async Task AddSubTask(CardDto card)
+    {
+        _error = null;
+
+        var title = _newSubTasksTitles.GetValueOrDefault(card.Id, string.Empty);
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{Id}/cards/{card.Id}/sub-tasks", new AddSubTaskRequest(title));
+
+            _error = response.StatusCode switch
+            {
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.BadRequest => "Le titre de la sous-tâche ne peut pas être vide",
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                HttpStatusCode.Conflict => "Une carte terminée ne peut plus changer ses sous-tâches",
+                _ => "Erreur inattendue"
+            };
+
+            if (response.StatusCode == HttpStatusCode.NoContent)
+                _newSubTasksTitles.Remove(card.Id);
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de joindre le serveur";
+        }
+
+        await LoadBoard();
+    }
+
+    private async Task DeleteSubTask(CardDto card, SubTaskDto subTask)
+    {
+        _error = null;
+
+        try
+        {
+            var response = await Http.DeleteAsync($"boards/{Id}/cards/{card.Id}/sub-tasks/{subTask.Id}");
+
+            _error = response.StatusCode switch
+            {
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.BadRequest => "Cette sous-tâche n'existe plus",
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                HttpStatusCode.Conflict => "Une carte terminée ne peut plus changer ses sous-tâches",
+                _ => "Erreur inattendue"
+            };
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Impossible de joindre le serveur";
+        }
+
+        await LoadBoard();
     }
 }
