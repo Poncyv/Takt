@@ -17,6 +17,10 @@ Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour 
 - Un board et une carte doivent avoir un titre non vide.
 - Une carte a une priorité (Basse, Normale, Haute, Urgente), Normale par défaut.
 - Une carte dont la date d'échéance est dépassée est indiquée comme "en retard" (fond jaune). Une date d'échéance ne peut pas être mise dans le passé
+- Le titre d'une sous-tâche ne peut pas être vide, mais des doublons sont permis.
+- Les sous-tâches sont facultatives
+- Cocher toutes les sous-tâches ne termine pas la carte. Mais elles doivent toutes êtres cochées pour pouvoir déplacer la carte dans "done"
+- Sur une carte terminée, on ne peut pas modifier les sous-tâches, d'aucune manière que ce soit
 
 ## Stack
 
@@ -68,18 +72,22 @@ Mise en ligne : poser un tag `vX.Y.Z` sur GitHub lance le workflow CI. Si les te
 
 ## API
 
-| Méthode | Route                                                   | Rôle                                         |
-|---|---------------------------------------------------------|----------------------------------------------|
-| GET | `/boards`                                               | Liste des board                              |
-| POST | `/boards`                                               | Crée un board                                |
-| GET | `/boards/{id}`                                          | Lit un board avec ses colonnes et ses cartes |
-| POST | `/boards/{boardId}/cards`                               | Ajoute une carte                             |
-| POST | `/boards/{boardId}/cards/{cardId}/move`                 | Déplace une carte                            |
-| POST | `/boards/{boardId}/cards/{cardId}/priority`             | Change la priorité d'une carte               |
-| POST | `/boards/{boardId}/cards/{cardId}/limit-date`           | Change la date d'échéance d'une carte        |
-| DELETE | `/boards/{boardId}/cards/{cardId}`                      | Supprime une carte                           |
-| POST | `/boards/{boardId}/cards/{cardId}/blockers`             | Ajoute un bloqueur                           |
-| DELETE | `/boards/{boardId}/cards/{cardId}/blockers/{blockerId}` | Supprime un bloqueur                         |
+| Méthode | Route                                                                     | Rôle                                         |
+|---------|---------------------------------------------------------------------------|----------------------------------------------|
+| GET     | `/boards`                                                                 | Liste des board                              |
+| POST    | `/boards`                                                                 | Crée un board                                |
+| GET     | `/boards/{id}`                                                            | Lit un board avec ses colonnes et ses cartes |
+| POST    | `/boards/{boardId}/cards`                                                 | Ajoute une carte                             |
+| POST    | `/boards/{boardId}/cards/{cardId}/move`                                   | Déplace une carte                            |
+| POST    | `/boards/{boardId}/cards/{cardId}/priority`                               | Change la priorité d'une carte               |
+| POST    | `/boards/{boardId}/cards/{cardId}/limit-date`                             | Change la date d'échéance d'une carte        |
+| DELETE  | `/boards/{boardId}/cards/{cardId}`                                        | Supprime une carte                           |
+| POST    | `/boards/{boardId}/cards/{cardId}/blockers`                               | Ajoute un bloqueur                           |
+| DELETE  | `/boards/{boardId}/cards/{cardId}/blockers/{blockerId}`                   | Supprime un bloqueur                         |
+| POST    | `/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks`                    | Crée une sous-tâche                          |
+| POST    | `/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId}/check`  | Coche une sous-tâche                         |
+| POST    | `/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId}/uncheck` | Décoche une sous-tâche                       |
+| DELETE  | `/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId}` | Supprime une sous-tâche                      |
 
 Les erreurs suivent une convention simple : 400 pour une donnée invalide (titre vide, priorité inconnue), 404 pour un board ou une carte introuvable, 409 pour une règle métier violée (déplacement d'une carte bloquée, cycle, doublon).
 
