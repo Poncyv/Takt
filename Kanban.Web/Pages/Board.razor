@@ -203,7 +203,9 @@ else if (_board is not null)
 
             if (response.StatusCode == HttpStatusCode.Conflict)
             {
-                _error = "Cette carte est bloquée : terminez d'abord ses bloqueurs";
+                _error = card.IsBlocked
+                    ? "Cette carte est bloquée : terminez d'abord ses bloqueurs"
+                    : "Cette carte a des sous-tâches non terminées : cochez-les d'abord";
 
                 return;
             }
