@@ -64,27 +64,7 @@ else if (_board is not null)
                             <div class="mt-2 p-2">
                                 <SubTaskList Card="card" BoardId="_board.Id" OnChanged="LoadBoard" OnError="msg => _error = msg" />
                             </div>
-                            @if (card.BlockerIds.Count > 0)
-                            {
-                                <div class="mt-1">
-                                    @foreach (var blocker in _allCards.Where(c => card.BlockerIds.Contains(c.Id)))
-                                    {
-                                        <span class="badge border fw-normal me-1 mb-1 @(blocker.IsDone
-                                                                                          ? "bg-light text-secondary text-decoration-line-through"
-                                                                                          : "bg-danger-subtle text-danger-emphasis border-danger-subtle")">
-                                        @blocker.Title
-                                            <button class="btn-close ms-1" style="font-size: .5rem" @onclick="() => RemoveBlocker(card, blocker)"></button>
-                                        </span>
-                                    }
-                                </div>
-                            }
-                            <select class="form-select bg-body-tertiary mt-2" @onchange="e => AddBlocker(card, e)">
-                                <option value="">Bloquée par ...</option>
-                                @foreach (var other in _allCards.Where(c => c.Id != card.Id && !card.BlockerIds.Contains(c.Id)))
-                                {
-                                    <option value="@other.Id">@other.Title</option>
-                                }
-                            </select>
+                            <BlockerList Card="card" BoardId="_board.Id" AllCards="_allCards" OnChanged="LoadBoard" OnError="msg => _error = msg" />
                             <div class="d-flex gap-1 mt-2">
                                 <button class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" @onclick="() => MoveCard(card, index - 1)">←</button>
                                 <button class="btn btn-sm btn-outline-secondary" disabled="@(index == _board.Columns.Count - 1)" @onclick="() => MoveCard(card, index + 1)">→</button>
@@ -115,7 +95,6 @@ else if (_board is not null)
     private BoardDto? _board;
     private string? _error;
     private string _newTitle = String.Empty;
-    private readonly Dictionary<Guid, string> _newSubTasksTitles = new();
 
     private IEnumerable<CardDto> _allCards => _board.Columns.SelectMany(c => c.Cards);
 
@@ -299,67 +278,6 @@ else if (_board is not null)
         catch (HttpRequestException)
         {
             _error = "Impossible de modifier la date de la carte";
-        }
-    }
-
-    private async Task AddBlocker(CardDto card, ChangeEventArgs args)
-    {
-        if (!Guid.TryParse(args.Value?.ToString(), out var blockerId))
-            return;
-
-        _error = null;
-
-        try
-        {
-            var response = await Http.PostAsJsonAsync($"boards/{Id}/cards/{card.Id}/blockers", new AddBlockerRequest(blockerId));
-
-            if (response.StatusCode == HttpStatusCode.Conflict)
-            {
-                _error = "Impossible d'ajouter ce bloqueur : Il est déjà présent ou il créerait une boucle";
-
-                return;
-            }
-
-            if (response.StatusCode == HttpStatusCode.NotFound)
-            {
-                _error = "Cette carte n'existe plus";
-
-                await LoadBoard();
-
-                return;
-            }
-
-            response.EnsureSuccessStatusCode();
-            await LoadBoard();
-        }
-        catch (HttpRequestException)
-        {
-            _error = "Impossible d'ajouter ce bloqueur à la carte";
-        }
-    }
-
-    private async Task RemoveBlocker(CardDto card, CardDto blocker)
-    {
-        _error = null;
-
-        try
-        {
-            var response = await Http.DeleteAsync($"boards/{Id}/cards/{card.Id}/blockers/{blocker.Id}");
-
-            if (response.StatusCode == HttpStatusCode.NotFound)
-            {
-                _error = "Ce bloqueur n'existe plus";
-                await LoadBoard();
-
-                return;
-            }
-
-            response.EnsureSuccessStatusCode();
-            await LoadBoard();
-        }
-        catch (HttpRequestException)
-        {
-            _error = "Impossible de supprimer le bloqueur";
         }
     }
 }

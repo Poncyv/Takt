@@ -1,0 +1,90 @@
+@using System.Net
+@inject HttpClient Http
+
+@if (Card.BlockerIds.Count > 0)
+{
+    <div class="mt-1">
+        @foreach (var blocker in AllCards.Where(c => Card.BlockerIds.Contains(c.Id)))
+        {
+            <span class="badge border fw-normal me-1 mb-1 @(blocker.IsDone
+                                                              ? "bg-light text-secondary text-decoration-line-through"
+                                                              : "bg-danger-subtle text-danger-emphasis border-danger-subtle")">
+                @blocker.Title
+                <button class="btn-close ms-1" style="font-size: .5rem" @onclick="() => RemoveBlocker(Card, blocker)"></button>
+            </span>
+        }
+    </div>
+}
+<select class="form-select bg-body-tertiary mt-2" @onchange="e => AddBlocker(Card, e)">
+    <option value="">Bloquée par ...</option>
+    @foreach (var other in AllCards.Where(c => c.Id != Card.Id && !Card.BlockerIds.Contains(c.Id)))
+    {
+        <option value="@other.Id">@other.Title</option>
+    }
+</select>
+
+@code {
+    [Parameter, EditorRequired] public CardDto Card { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid BoardId { get; set; }
+    [Parameter, EditorRequired] public IEnumerable<CardDto> AllCards { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback<string?> OnError { get; set; }
+    
+    private async Task AddBlocker(CardDto card, ChangeEventArgs args)
+    {
+        if (!Guid.TryParse(args.Value?.ToString(), out var blockerId))
+            return;
+
+        await OnError.InvokeAsync(null);
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/blockers", new AddBlockerRequest(blockerId));
+
+            var message = response.StatusCode switch
+            {
+                HttpStatusCode.Created => null,
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.BadRequest => "Ce bloqueur n'existe plus",
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                HttpStatusCode.Conflict => "Impossible d'ajouter ce bloqueur : Il est déjà présent ou il créerait une boucle",
+                _ => "Erreur inattendue"
+            };
+            
+            await OnError.InvokeAsync(message);
+        }
+        catch (HttpRequestException)
+        {
+            await OnError.InvokeAsync("Impossible d'ajouter ce bloqueur à la carte");
+        }
+        
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task RemoveBlocker(CardDto card, CardDto blocker)
+    {
+        await OnError.InvokeAsync(null);
+
+        try
+        {
+            var response = await Http.DeleteAsync($"boards/{BoardId}/cards/{card.Id}/blockers/{blocker.Id}");
+
+            var message = response.StatusCode switch
+            {
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.BadRequest => "Ce bloqueur n'existe plus",
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                HttpStatusCode.Conflict => "Impossible d'ajouter ce bloqueur : Il est déjà présent ou il créerait une boucle",
+                _ => "Erreur inattendue"
+            };
+            
+            await OnError.InvokeAsync(message);
+        }
+        catch (HttpRequestException)
+        {
+            await OnError.InvokeAsync("Impossible de supprimer le bloqueur");
+        }
+        
+        await OnChanged.InvokeAsync();
+    }
+}
