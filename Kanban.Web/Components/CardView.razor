@@ -1,0 +1,183 @@
+@using System.Net
+@inject HttpClient Http
+
+<div class="card mb-2 shadow-sm">
+    <div class="card-body @(Card.IsOverdue ? "bg-warning-subtle border border-warning-subtle" : "")">
+        <div class="d-flex justify-content-between align-items-start">
+            <h6 class="card-title">@Card.Title</h6>
+            @if (Card.IsBlocked)
+            {
+                <span class="badge rounded-pill border bg-danger-subtle text-danger-emphasis border-danger-subtle fw-normal">Bloquée</span>
+            }
+        </div>
+        <div class="row">
+            <div class="col">
+                <label class="form-control-label text-body-tertiary" for="limitDate-@Card.Id">Date limite :</label>
+            </div>
+            <div class="col">
+                <input type="date" class="form-control form-control-sm bg-body-tertiary" id="limitDate-@Card.Id" value="@Card.LimitDate?.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" @onchange="e => ChangeLimitDate(Card, e)" />
+            </div>
+        </div>
+        <select class="form-select form-select-sm bg-body-tertiary mt-2" value="@Card.Priority" @onchange="e => ChangePriority(Card, e)">
+            @foreach (var priority in PriorityNames.All)
+            {
+                <option value="@priority">@Label(priority)</option>
+            }
+        </select>
+        <div class="mt-2 p-2">
+            <SubTaskList Card="Card" BoardId="BoardId" OnChanged="OnChanged" OnError="OnError" />
+        </div>
+        <BlockerList Card="Card" BoardId="BoardId" AllCards="AllCards" OnChanged="OnChanged" OnError="OnError" />
+        <div class="d-flex gap-1 mt-2">
+            <button class="btn btn-sm btn-outline-secondary" disabled="@(ColumnIndex == 0)" @onclick="() => MoveCard(Card, ColumnIndex - 1)">←</button>
+            <button class="btn btn-sm btn-outline-secondary" disabled="@(ColumnIndex == ColumnTitles.Count - 1)" @onclick="() => MoveCard(Card, ColumnIndex + 1)">→</button>
+            <button class="btn btn-sm btn-link text-secondary ms-auto" title="Supprimer" aria-label="Supprimer" @onclick="() => DeleteCard(Card)"><i class="bi bi-trash"></i></button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CardDto Card { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid BoardId { get; set; }
+    [Parameter, EditorRequired] public int ColumnIndex { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<string> ColumnTitles { get; set; } = default!;
+    [Parameter, EditorRequired] public IEnumerable<CardDto> AllCards { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback<string?> OnError { get; set; }
+    
+    private static string Label(string priority) => priority switch
+    {
+        "Low" => "Basse",
+        "Normal" => "Normale",
+        "High" => "Haute",
+        "Urgent" => "Urgente",
+        _ => priority
+    };
+    
+    private async Task MoveCard(CardDto card, int indexDestination)
+    {
+        var destination = ColumnTitles[indexDestination];
+
+        await OnError.InvokeAsync(null);
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/move", new MoveCardRequest(destination));
+
+            var message = response.StatusCode switch
+            {
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.Conflict => card.IsBlocked
+                    ? "Cette carte est bloquée : terminez d'abord ses bloqueurs"
+                    : "Cette carte a des sous-tâches non terminées : cochez-les d'abord",
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                _ => "Erreur inattendue"
+            };
+
+            await OnError.InvokeAsync(message);
+        }
+        catch (HttpRequestException)
+        {
+            await OnError.InvokeAsync("Impossible de déplacer la carte");
+        }
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task DeleteCard(CardDto card)
+    {
+        await OnError.InvokeAsync(null);
+
+        try
+        {
+            var response = await Http.DeleteAsync($"boards/{BoardId}/cards/{card.Id}");
+
+            var message = response.StatusCode switch
+            {
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                _ => "Erreur inattendue"
+            };
+            
+            await OnError.InvokeAsync(message);
+        }
+        catch (HttpRequestException)
+        {
+            await OnError.InvokeAsync("Impossible de supprimer la carte");
+        }
+        
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task ChangePriority(CardDto card, ChangeEventArgs args)
+    {
+        var priority = args.Value?.ToString();
+
+        if (string.IsNullOrEmpty(priority))
+            return;
+
+        await OnError.InvokeAsync(null);
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/priority", new ChangeCardPriorityRequest(priority));
+
+            var message = response.StatusCode switch
+            {
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.BadRequest => "Priorité invalide",
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                _ => "Erreur inattendue"
+            };
+            
+            await OnError.InvokeAsync(message);
+        }
+        catch (HttpRequestException)
+        {
+            await OnError.InvokeAsync("Impossible de changer la priorité");
+        }
+        
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task ChangeLimitDate(CardDto card, ChangeEventArgs args)
+    {
+        var text = args.Value?.ToString();
+        DateOnly? limitDate = null;
+
+        if (!string.IsNullOrEmpty(text))
+        {
+            if (!DateOnly.TryParse(text, out var parsed))
+            {
+                await OnError.InvokeAsync("Date invalide");
+
+                return;
+            }
+
+            limitDate = parsed;
+        }
+
+        await OnError.InvokeAsync(null);
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/limit-date", new ChangeCardLimitDateRequest(limitDate));
+            
+            var message = response.StatusCode switch
+            {
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.BadRequest => "La date limite ne peut pas être dans le passé",
+                HttpStatusCode.NotFound => "Cette carte n'existe plus",
+                _ => "Erreur inattendue"
+            };
+            
+            await OnError.InvokeAsync(message);
+        }
+        catch (HttpRequestException)
+        {
+            await OnError.InvokeAsync("Impossible de modifier la date de la carte");
+        }
+        
+        await OnChanged.InvokeAsync();
+    }
+}
