@@ -16,6 +16,8 @@ builder.Services.AddCors(options =>
         .WithOrigins("http://localhost:5136")
         .AllowAnyHeader()
         .AllowAnyMethod()));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(TimeZoneInfo.FindSystemTimeZoneById("Europe/Brussels"));
 
 var app = builder.Build();
 
@@ -55,14 +57,14 @@ app.MapPost("/boards", (CreateBoardRequest request, BoardRepository repository) 
         return Results.BadRequest(new { error = ex.Message });
     }
 });
-app.MapGet("/boards/{id:guid}", (Guid id, BoardRepository repository) =>
+app.MapGet("/boards/{id:guid}", (Guid id, TimeProvider timeProvider, TimeZoneInfo timeZone, BoardRepository repository) =>
 {
     var board = repository.Load(id);
     
     if (board is null)
         return Results.NotFound();
 
-    var today = DateOnly.FromDateTime(DateTime.Today);
+    var today = timeProvider.Today(timeZone);
 
     var dto = new BoardDto(
         board.Id,
@@ -182,7 +184,7 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/priority",
         return Results.NoContent();
 
     });
-app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/limit-date", (Guid boardId, Guid cardId, ChangeCardLimitDateRequest request, BoardRepository repository) => 
+app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/limit-date", (Guid boardId, Guid cardId, TimeProvider timeProvider, TimeZoneInfo timeZone, ChangeCardLimitDateRequest request, BoardRepository repository) => 
 {
     var board = repository.Load(boardId);
         
@@ -194,7 +196,7 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/limit-date", (Guid board
     if (card is null)
         return Results.NotFound();
 
-    var today = DateOnly.FromDateTime(DateTime.Today);
+    var today = timeProvider.Today(timeZone);
 
     try
     {
