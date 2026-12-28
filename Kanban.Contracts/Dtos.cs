@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Kanban.Contracts;
 
 public record BoardDto(Guid Id, string Title, List<ColumnDto> Columns);
@@ -9,7 +11,7 @@ public record CardDto(Guid Id, string Title, string Priority, DateOnly? LimitDat
 public record CreateCardRequest(string Title);
 public record MoveCardRequest(string Destination);
 public record ChangeCardPriorityRequest(string Priority);
-public record ChangeCardLimitDateRequest(DateOnly? LimitDate);
+public record ChangeCardLimitDateRequest([property: JsonRequired] DateOnly? LimitDate);
 public record AddBlockerRequest(Guid BlockerId);
 public record SubTaskDto(Guid Id, string Title, bool IsCompleted);
 public record AddSubTaskRequest(string Title);
