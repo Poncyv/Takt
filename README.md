@@ -36,8 +36,8 @@ Un Kanban simple où une carte peut en bloquer une autre. Projet personnel pour 
 
 ```bash
 docker compose up -d                      # PostgreSQL de développement
-dotnet run --project Kanban.Api           # http://localhost:5170, applique les migrations au démarrage
-dotnet run --project Kanban.Web           # http://localhost:5136
+dotnet run --project Takt.Api           # http://localhost:5170, applique les migrations au démarrage
+dotnet run --project Takt.Web           # http://localhost:5136
 ```
 
 Lancer les tests (le PostgreSQL de développement doit tourner, les tests utilisent la base kanban_test) :
@@ -64,7 +64,7 @@ L'application tourne sur un VPS, avec Docker Compose :
 
 - docker-compose.prod.yml : PostgreSQL, l'API, et le front (fichiers statiques Blazor servis par nginx). Aucun de ces services n'expose de port : seul le reverse proxy est joignable.
 - Un reverse proxy Caddy gère le HTTPS automatique. Il envoie /api/* vers l'API (en retirant le préfixe) et le reste vers le front. Le front et l'API partagent donc la même origine, sans CORS.
-- La configuration vient de l'environnement : la chaîne de connexion de l'API (ConnectionStrings__KanbanConnection) est construite à partir d'un .env non versionné, et l'adresse de l'API côté front est dans Kanban.Web/wwwroot/appsettings*.json.
+- La configuration vient de l'environnement : la chaîne de connexion de l'API (ConnectionStrings__TaktConnection) est construite à partir d'un .env non versionné, et l'adresse de l'API côté front est dans Takt.Web/wwwroot/appsettings*.json.
 - Les migrations EF Core sont appliquées au démarrage de l'API.
 - L'accès est protégé par une authentification basique au niveau du reverse proxy. Les identifiants sont disponibles sur demande.
 
@@ -91,7 +91,7 @@ Mise en ligne : poser un tag `vX.Y.Z` sur GitHub lance le workflow CI. Si les te
 
 Les erreurs suivent une convention simple : 400 pour une donnée invalide (titre vide, priorité inconnue), 404 pour un board ou une carte introuvable, 409 pour une règle métier violée (déplacement d'une carte bloquée, cycle, doublon).
 
-Des exemples de requêtes se trouvent dans Kanban.Api/Kanban.Api.http.
+Des exemples de requêtes se trouvent dans Takt.Api/Takt.Api.http.
 
 ## Dettes connues
 

@@ -17,10 +17,10 @@ services:
   api:
     build:
       context: .
-      dockerfile: Kanban.Api/Dockerfile
+      dockerfile: Takt.Api/Dockerfile
     restart: unless-stopped
     environment:
-      ConnectionStrings__KanbanConnection: "Host=db;Port=5432;Database=takt;Username=takt;Password=${DB_PASSWORD}"
+      ConnectionStrings__TaktConnection: "Host=db;Port=5432;Database=takt;Username=takt;Password=${DB_PASSWORD}"
     depends_on:
       db:
         condition: service_healthy
@@ -28,7 +28,7 @@ services:
   web:
     build:
       context: .
-      dockerfile: Kanban.Web/Dockerfile
+      dockerfile: Takt.Web/Dockerfile
     restart: unless-stopped
 
 volumes:

@@ -1,0 +1,52 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Takt.Domain", "Takt.Domain\Takt.Domain.csproj", "{EBFD020F-A148-49AD-B62B-A7AA5661695A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Takt.Domain.Tests", "Takt.Domain.Tests\Takt.Domain.Tests.csproj", "{4F03206D-3BC3-44D1-933C-638479E23199}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Takt.Infrastructure", "Takt.Infrastructure\Takt.Infrastructure.csproj", "{AC5B531F-48C0-445A-A68F-A0F93813C06F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Takt.Infrastructure.Tests", "Takt.Infrastructure.Tests\Takt.Infrastructure.Tests.csproj", "{E29C83A0-2D2C-424E-A5B4-5258CC7AB697}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Takt.Api", "Takt.Api\Takt.Api.csproj", "{9CBC3266-D5A4-4319-BB95-D138E0143085}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Takt.Web", "Takt.Web\Takt.Web.csproj", "{76616354-9725-43A1-8C0F-DB35D6599B5F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Takt.Contracts", "Takt.Contracts\Takt.Contracts.csproj", "{6B467C25-DDFE-48F9-9321-AA3567F0C25F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EBFD020F-A148-49AD-B62B-A7AA5661695A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EBFD020F-A148-49AD-B62B-A7AA5661695A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EBFD020F-A148-49AD-B62B-A7AA5661695A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EBFD020F-A148-49AD-B62B-A7AA5661695A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4F03206D-3BC3-44D1-933C-638479E23199}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F03206D-3BC3-44D1-933C-638479E23199}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F03206D-3BC3-44D1-933C-638479E23199}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F03206D-3BC3-44D1-933C-638479E23199}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AC5B531F-48C0-445A-A68F-A0F93813C06F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AC5B531F-48C0-445A-A68F-A0F93813C06F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AC5B531F-48C0-445A-A68F-A0F93813C06F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AC5B531F-48C0-445A-A68F-A0F93813C06F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E29C83A0-2D2C-424E-A5B4-5258CC7AB697}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E29C83A0-2D2C-424E-A5B4-5258CC7AB697}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E29C83A0-2D2C-424E-A5B4-5258CC7AB697}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E29C83A0-2D2C-424E-A5B4-5258CC7AB697}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9CBC3266-D5A4-4319-BB95-D138E0143085}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9CBC3266-D5A4-4319-BB95-D138E0143085}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9CBC3266-D5A4-4319-BB95-D138E0143085}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9CBC3266-D5A4-4319-BB95-D138E0143085}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76616354-9725-43A1-8C0F-DB35D6599B5F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76616354-9725-43A1-8C0F-DB35D6599B5F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76616354-9725-43A1-8C0F-DB35D6599B5F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76616354-9725-43A1-8C0F-DB35D6599B5F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B467C25-DDFE-48F9-9321-AA3567F0C25F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B467C25-DDFE-48F9-9321-AA3567F0C25F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B467C25-DDFE-48F9-9321-AA3567F0C25F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B467C25-DDFE-48F9-9321-AA3567F0C25F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
