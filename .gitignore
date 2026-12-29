@@ -7,3 +7,4 @@ riderModule.iml
 *.DotSettings.user.env
 .env
 *.DotSettings.user
+.DS_Store
