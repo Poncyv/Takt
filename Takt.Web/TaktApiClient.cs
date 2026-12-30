@@ -7,20 +7,22 @@ namespace Takt.Web;
 public class TaktApiClient (HttpClient http)
 {
     private const string Unexpected = "Erreur inattendue";
-    private const string CardGone = "Cette carte n'existe plus";
+    private const string CardNotFound = "Cette carte n'existe plus";
     private const string CardDone = "Une carte terminée ne peut plus changer ses sous-tâches";
     private const string SubTaskGone = "Cette sous-tâche n'existe plus";
-
+    private const string CardOrBlockerNotFound = "Cette carte ou ce bloqueur n'existe plus";
+    private const string BlockerConflict = "Impossible d'ajouter ce bloqueur : il est déjà présent ou il créerait une boucle";
+    
     public Task<string?> AddSubTaskAsync(Guid boardId, Guid cardId, string title) => SendAsync(
         () => http.PostAsJsonAsync($"boards/{boardId}/cards/{cardId}/sub-tasks", new AddSubTaskRequest(title)),
         badRequest: "Le titre de la sous-tâche ne peut pas être vide",
-        notFound: CardGone,
+        notFound: CardNotFound,
         conflict: CardDone);
 
     public Task<string?> DeleteSubTaskAsync(Guid boardId, Guid cardId, Guid subTaskId) => SendAsync(
         () => http.DeleteAsync($"boards/{boardId}/cards/{cardId}/sub-tasks/{subTaskId}"),
         badRequest: SubTaskGone,
-        notFound: CardGone,
+        notFound: CardNotFound,
         conflict: CardDone);
 
     public Task<string?> ToggleSubTaskAsync(Guid boardId, Guid cardId, Guid subTaskId, bool isChecked)
@@ -30,9 +32,20 @@ public class TaktApiClient (HttpClient http)
         return SendAsync(
             () => http.PostAsync($"boards/{boardId}/cards/{cardId}/sub-tasks/{subTaskId}/{route}", null),
             badRequest: SubTaskGone,
-            notFound: CardGone,
+            notFound: CardNotFound,
             conflict: CardDone);
     }
+    
+    public Task<string?> AddBlockerAsync(Guid boardId, Guid cardId, Guid blockerId) => SendAsync(
+        () => http.PostAsJsonAsync($"boards/{boardId}/cards/{cardId}/blockers", new AddBlockerRequest(blockerId)),
+        notFound: CardOrBlockerNotFound,
+        conflict: BlockerConflict
+    );
+
+    public Task<string?> RemoveBlockerAsync(Guid boardId, Guid cardId, Guid blockerId) => SendAsync(
+        () => http.DeleteAsync($"boards/{boardId}/cards/{cardId}/blockers/{blockerId}"),
+        notFound: CardOrBlockerNotFound
+    );
 
     private static async Task<string?> SendAsync(Func<Task<HttpResponseMessage>> request, string? badRequest = null, string? notFound = null, string? conflict = null)
     {
@@ -42,10 +55,10 @@ public class TaktApiClient (HttpClient http)
 
             return response.StatusCode switch
             {
-                HttpStatusCode.NoContent => null,
                 HttpStatusCode.BadRequest => badRequest ?? Unexpected,
-                HttpStatusCode.NotFound => notFound ?? Unexpected,
                 HttpStatusCode.Conflict => conflict ?? Unexpected,
+                HttpStatusCode.NoContent => null,
+                HttpStatusCode.NotFound => notFound ?? Unexpected,
                 _ => Unexpected
             };
         }

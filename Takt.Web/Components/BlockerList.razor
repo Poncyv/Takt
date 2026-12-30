@@ -1,5 +1,4 @@
-@using System.Net
-@inject HttpClient Http
+@inject TaktApiClient Api
 
 @if (Card.BlockerIds.Count > 0)
 {
@@ -36,27 +35,10 @@
             return;
 
         await OnError.InvokeAsync(null);
-
-        try
-        {
-            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/blockers", new AddBlockerRequest(blockerId));
-
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.Created => null,
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.BadRequest => "Ce bloqueur n'existe plus",
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                HttpStatusCode.Conflict => "Impossible d'ajouter ce bloqueur : Il est déjà présent ou il créerait une boucle",
-                _ => "Erreur inattendue"
-            };
-            
-            await OnError.InvokeAsync(message);
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible d'ajouter ce bloqueur à la carte");
-        }
+        
+        var message = await Api.AddBlockerAsync(BoardId, card.Id, blockerId);
+        
+        await OnError.InvokeAsync(message);
         
         await OnChanged.InvokeAsync();
     }
@@ -65,25 +47,9 @@
     {
         await OnError.InvokeAsync(null);
 
-        try
-        {
-            var response = await Http.DeleteAsync($"boards/{BoardId}/cards/{card.Id}/blockers/{blocker.Id}");
-
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.BadRequest => "Ce bloqueur n'existe plus",
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                HttpStatusCode.Conflict => "Impossible d'ajouter ce bloqueur : Il est déjà présent ou il créerait une boucle",
-                _ => "Erreur inattendue"
-            };
-            
-            await OnError.InvokeAsync(message);
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible de supprimer le bloqueur");
-        }
+        var message = await Api.RemoveBlockerAsync(BoardId, card.Id, blocker.Id);
+        
+        await OnError.InvokeAsync(message);
         
         await OnChanged.InvokeAsync();
     }
