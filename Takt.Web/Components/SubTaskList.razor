@@ -1,5 +1,3 @@
-@using System.Net
-@inject HttpClient Http
 @inject TaktApiClient Api
 
 @{
@@ -46,27 +44,10 @@
     {
         await OnError.InvokeAsync(null);
 
-        try
-        {
-            var route = isChecked ? "check" : "uncheck";
-            var response = await Http.PostAsync($"boards/{BoardId}/cards/{card.Id}/sub-tasks/{subTask.Id}/{route}", null);
-            
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.BadRequest => "Cette sous-tâche n'existe plus",
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                HttpStatusCode.Conflict => "Une carte terminée ne peut plus changer ses sous-tâches",
-                _ => "Erreur inattendue"
-            };
-            
-            await OnError.InvokeAsync(message);
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible de cocher/décocher la sous-tâche");
-        }
+        var message = await Api.ToggleSubTaskAsync(BoardId, card.Id, subTask.Id, isChecked);
         
+        await OnError.InvokeAsync(message);
+
         await OnChanged.InvokeAsync();
     }
 
@@ -88,25 +69,9 @@
     {
         await OnError.InvokeAsync(null);
 
-        try
-        {
-            var response = await Http.DeleteAsync($"boards/{BoardId}/cards/{card.Id}/sub-tasks/{subTask.Id}");
-
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.BadRequest => "Cette sous-tâche n'existe plus",
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                HttpStatusCode.Conflict => "Une carte terminée ne peut plus changer ses sous-tâches",
-                _ => "Erreur inattendue"
-            };
-            
-            await OnError.InvokeAsync(message);
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible de joindre le serveur");
-        }
+        var message = await Api.DeleteSubTaskAsync(BoardId, card.Id, subTask.Id);
+        
+        await OnError.InvokeAsync(message);
 
         await OnChanged.InvokeAsync();
     }
