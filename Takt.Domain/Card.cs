@@ -32,12 +32,12 @@ public class Card
         var subTask = _subTasks.FirstOrDefault(x => x.Id == id);
         
         if (subTask is null)
-            throw new ArgumentException("Sub task not found");
+            throw new KeyNotFoundException("Sub task not found");
 
         return subTask;
     }
 
-    private void EnsureNotDone()
+    private void EnsureSubTasksCanBeModified()
     {
         if (IsDone)
             throw new InvalidOperationException("The sub tasks of a completed card can't be modified");
@@ -93,7 +93,8 @@ public class Card
 
     public void AddSubTask(string title)
     {
-        EnsureNotDone();
+        EnsureSubTasksCanBeModified();
+        
         var subTask = new SubTask(title)
         {
             Position = _subTasks.Count == 0 ? 0 : _subTasks.Max(x => x.Position) + 1,
@@ -104,7 +105,7 @@ public class Card
     
     public void CheckSubTask(Guid id)
     {
-        EnsureNotDone();
+        EnsureSubTasksCanBeModified();
         
         var subTask = FindSubTask(id);
         
@@ -113,7 +114,7 @@ public class Card
 
     public void UncheckSubTask(Guid id)
     {
-        EnsureNotDone();
+        EnsureSubTasksCanBeModified();
         
         var subTask = FindSubTask(id);
         
@@ -122,7 +123,7 @@ public class Card
 
     public void RemoveSubTask(Guid id)
     {
-        EnsureNotDone();
+        EnsureSubTasksCanBeModified();
         
         var subTask = FindSubTask(id);
 
