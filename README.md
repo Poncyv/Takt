@@ -40,12 +40,12 @@ dotnet run --project Takt.Api           # http://localhost:5170, applique les mi
 dotnet run --project Takt.Web           # http://localhost:5136
 ```
 
-Lancer les tests (le PostgreSQL de développement doit tourner, les tests utilisent la base takt_test) :
-La CI GitHub Actions lance les mêmes tests à chaque push, avec un PostgreSQL de service.
-
 ```bash
 dotnet test
 ```
+
+Lancer les tests (le PostgreSQL de développement doit tourner, les tests utilisent la base Takt_test) :
+La CI GitHub Actions lance les mêmes tests à chaque push, avec un PostgreSQL de service.
 
 ## Essayer la version « production » en local
 
@@ -84,12 +84,12 @@ Mise en ligne : poser un tag `vX.Y.Z` sur GitHub lance le workflow CI. Si les te
 | DELETE  | `/boards/{boardId}/cards/{cardId}`                                        | Supprime une carte                           |
 | POST    | `/boards/{boardId}/cards/{cardId}/blockers`                               | Ajoute un bloqueur                           |
 | DELETE  | `/boards/{boardId}/cards/{cardId}/blockers/{blockerId}`                   | Supprime un bloqueur                         |
-| POST    | `/boards/{boardId}/cards/{cardId:guid}/sub-tasks`                    | Crée une sous-tâche                          |
-| POST    | `/boards/{boardId}/cards/{cardId:guid}/sub-tasks/{subTaskId}/check`  | Coche une sous-tâche                         |
-| POST    | `/boards/{boardId}/cards/{cardId:guid}/sub-tasks/{subTaskId}/uncheck` | Décoche une sous-tâche                       |
-| DELETE  | `/boards/{boardId}/cards/{cardId:guid}/sub-tasks/{subTaskId}` | Supprime une sous-tâche                      |
+| POST    | `/boards/{boardId}/cards/{cardId}/sub-tasks`                    | Crée une sous-tâche                          |
+| POST    | `/boards/{boardId}/cards/{cardId}/sub-tasks/{subTaskId}/check`  | Coche une sous-tâche                         |
+| POST    | `/boards/{boardId}/cards/{cardId}/sub-tasks/{subTaskId}/uncheck` | Décoche une sous-tâche                       |
+| DELETE  | `/boards/{boardId}/cards/{cardId}/sub-tasks/{subTaskId}` | Supprime une sous-tâche                      |
 
-- Les erreurs suivent une convention simple : 400 pour une donnée invalide (titre vide, priorité inconnue), 404 pour un board ou une carte introuvable, 409 pour une règle métier violée (déplacement d'une carte bloquée, cycle, doublon).
+- Les erreurs suivent une convention simple : 400 pour une donnée invalide (titre vide, priorité inconnue), 404 pour un board, une carte, un bloqueur ou une sous-tâche introuvable, 409 pour une règle métier violée (déplacement d'une carte bloquée, cycle, doublon).
 - La clé limitDate est obligatoire, et null retire la date
 - Des exemples de requêtes se trouvent dans Takt.Api/Takt.Api.http.
 

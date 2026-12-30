@@ -253,7 +253,7 @@ public class CardTests
     {
         var a = new Card("A");
         
-        Assert.Throws<ArgumentException>(() => a.CheckSubTask(Guid.NewGuid()));
+        Assert.Throws<KeyNotFoundException>(() => a.CheckSubTask(Guid.NewGuid()));
     }
 
     [Fact]

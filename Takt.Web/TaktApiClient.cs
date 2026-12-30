@@ -9,7 +9,7 @@ public class TaktApiClient (HttpClient http)
     private const string Unexpected = "Erreur inattendue";
     private const string CardNotFound = "Cette carte n'existe plus";
     private const string CardDone = "Une carte terminée ne peut plus changer ses sous-tâches";
-    private const string SubTaskGone = "Cette sous-tâche n'existe plus";
+    private const string CardOrSubTaskNotfound = "Cette carte ou cette sous-tâche n'existe pas";
     private const string CardOrBlockerNotFound = "Cette carte ou ce bloqueur n'existe plus";
     private const string BlockerConflict = "Impossible d'ajouter ce bloqueur : il est déjà présent ou il créerait une boucle";
     private const string MoveConflict = "Impossible de déplacer cette carte : elle est bloquée ou a des sous-tâches non terminées";
@@ -44,8 +44,7 @@ public class TaktApiClient (HttpClient http)
 
     public Task<string?> DeleteSubTaskAsync(Guid boardId, Guid cardId, Guid subTaskId) => SendAsync(
         () => http.DeleteAsync($"boards/{boardId}/cards/{cardId}/sub-tasks/{subTaskId}"),
-        badRequest: SubTaskGone,
-        notFound: CardNotFound,
+        notFound: CardOrSubTaskNotfound,
         conflict: CardDone);
 
     public Task<string?> ToggleSubTaskAsync(Guid boardId, Guid cardId, Guid subTaskId, bool isChecked)
@@ -54,8 +53,7 @@ public class TaktApiClient (HttpClient http)
         
         return SendAsync(
             () => http.PostAsync($"boards/{boardId}/cards/{cardId}/sub-tasks/{subTaskId}/{route}", null),
-            badRequest: SubTaskGone,
-            notFound: CardNotFound,
+            notFound: CardOrSubTaskNotfound,
             conflict: CardDone);
     }
     

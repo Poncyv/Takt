@@ -301,10 +301,14 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:gui
         
     if (card is null)
         return Results.NotFound();
-    
+
     try
     {
         card.CheckSubTask(subTaskId);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound();
     }
     catch (InvalidOperationException ex)
     {
@@ -335,6 +339,10 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:gui
     {
         card.UncheckSubTask(subTaskId);
     }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound();
+    }
     catch (InvalidOperationException ex)
     {
         return Results.Conflict(new { error = ex.Message });
@@ -363,6 +371,10 @@ app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/sub-tasks/{subTaskId:g
     try
     {
         card.RemoveSubTask(subTaskId);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound();
     }
     catch (InvalidOperationException ex)
     {
