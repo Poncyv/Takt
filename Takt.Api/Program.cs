@@ -236,7 +236,7 @@ app.MapPost("/boards/{boardId:guid}/cards/{cardId:guid}/blockers", (Guid boardId
     
     repository.SaveChanges();
     
-    return Results.Created($"/boards/{boardId}", new { blocker.Id });
+    return Results.NoContent();
 });
 app.MapDelete("/boards/{boardId:guid}/cards/{cardId:guid}/blockers/{blockerId:guid}",
     (Guid boardId, Guid cardId, Guid blockerId, BoardRepository repository) =>

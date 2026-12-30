@@ -1,5 +1,4 @@
-@using System.Net
-@inject HttpClient Http
+@inject TaktApiClient Api
 
 <div class="card mb-2 shadow-sm">
     <div class="card-body @(Card.IsOverdue ? "bg-warning-subtle border border-warning-subtle" : "")">
@@ -60,27 +59,10 @@
 
         await OnError.InvokeAsync(null);
 
-        try
-        {
-            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/move", new MoveCardRequest(destination));
-
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.Conflict => card.IsBlocked
-                    ? "Cette carte est bloquée : terminez d'abord ses bloqueurs"
-                    : "Cette carte a des sous-tâches non terminées : cochez-les d'abord",
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                _ => "Erreur inattendue"
-            };
-
-            await OnError.InvokeAsync(message);
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible de déplacer la carte");
-        }
-
+        var message = await Api.MoveCardAsync(BoardId, card.Id, destination);
+        
+        await OnError.InvokeAsync(message);
+        
         await OnChanged.InvokeAsync();
     }
 
@@ -88,23 +70,9 @@
     {
         await OnError.InvokeAsync(null);
 
-        try
-        {
-            var response = await Http.DeleteAsync($"boards/{BoardId}/cards/{card.Id}");
-
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                _ => "Erreur inattendue"
-            };
-            
-            await OnError.InvokeAsync(message);
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible de supprimer la carte");
-        }
+        var message = await Api.DeleteCardAsync(BoardId, card.Id);
+        
+        await OnError.InvokeAsync(message);
         
         await OnChanged.InvokeAsync();
     }
@@ -118,24 +86,9 @@
 
         await OnError.InvokeAsync(null);
 
-        try
-        {
-            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/priority", new ChangeCardPriorityRequest(priority));
+        var message = await Api.ChangePriorityAsync(BoardId, card.Id, priority);
 
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.BadRequest => "Priorité invalide",
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                _ => "Erreur inattendue"
-            };
-            
-            await OnError.InvokeAsync(message);
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible de changer la priorité");
-        }
+        await OnError.InvokeAsync(message);
         
         await OnChanged.InvokeAsync();
     }
@@ -158,25 +111,10 @@
         }
 
         await OnError.InvokeAsync(null);
+        
+        var message = await Api.ChangeLimitDateAsync(BoardId, card.Id, limitDate);
 
-        try
-        {
-            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/limit-date", new ChangeCardLimitDateRequest(limitDate));
-            
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.BadRequest => "La date limite ne peut pas être dans le passé",
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                _ => "Erreur inattendue"
-            };
-            
-            await OnError.InvokeAsync(message);
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible de modifier la date de la carte");
-        }
+        await OnError.InvokeAsync(message);
         
         await OnChanged.InvokeAsync();
     }
