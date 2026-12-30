@@ -9,5 +9,6 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 var apiUrl = builder.Configuration["ApiBaseUrl"];
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(new Uri(builder.HostEnvironment.BaseAddress), apiUrl) });
+builder.Services.AddScoped<TaktApiClient>();
 
 await builder.Build().RunAsync();

@@ -1,5 +1,6 @@
 @using System.Net
 @inject HttpClient Http
+@inject TaktApiClient Api
 
 @{
     var total = Card.SubTasks.Count;
@@ -73,30 +74,12 @@
     {
         await OnError.InvokeAsync(null);
 
-        var title = _newTitle;
+        var message = await Api.AddSubTaskAsync(BoardId, card.Id, _newTitle);
+        
+        await OnError.InvokeAsync(message);
 
-        try
-        {
-            var response = await Http.PostAsJsonAsync($"boards/{BoardId}/cards/{card.Id}/sub-tasks", new AddSubTaskRequest(title));
-
-            var message = response.StatusCode switch
-            {
-                HttpStatusCode.NoContent => null,
-                HttpStatusCode.BadRequest => "Le titre de la sous-tâche ne peut pas être vide",
-                HttpStatusCode.NotFound => "Cette carte n'existe plus",
-                HttpStatusCode.Conflict => "Une carte terminée ne peut plus changer ses sous-tâches",
-                _ => "Erreur inattendue"
-            };
-            
-            await OnError.InvokeAsync(message);
-
-            if (response.StatusCode == HttpStatusCode.NoContent)
-                _newTitle = string.Empty;
-        }
-        catch (HttpRequestException)
-        {
-            await OnError.InvokeAsync("Impossible de joindre le serveur");
-        }
+        if (message is null)
+            _newTitle = string.Empty;
 
         await OnChanged.InvokeAsync();
     }
