@@ -12,6 +12,29 @@ public class TaktApiClient (HttpClient http)
     private const string SubTaskGone = "Cette sous-tâche n'existe plus";
     private const string CardOrBlockerNotFound = "Cette carte ou ce bloqueur n'existe plus";
     private const string BlockerConflict = "Impossible d'ajouter ce bloqueur : il est déjà présent ou il créerait une boucle";
+    private const string MoveConflict = "Impossible de déplacer cette carte : elle est bloquée ou a des sous-tâches non terminées";
+    private const string PriorityInvalid = "Priorité invalide";
+    private const string DateLimitInvalid = "La date limite ne peut pas être dans le passé";
+
+    public Task<string?> MoveCardAsync(Guid boardId, Guid cardId, string destination) => SendAsync(
+        () => http.PostAsJsonAsync($"boards/{boardId}/cards/{cardId}/move", new MoveCardRequest(destination)),
+        notFound: CardNotFound,
+        conflict: MoveConflict);
+    
+    public Task<string?> DeleteCardAsync(Guid boardId, Guid cardId) => SendAsync(
+        () => http.DeleteAsync($"boards/{boardId}/cards/{cardId}"),
+        notFound: CardNotFound
+    );
+
+    public Task<string?> ChangePriorityAsync(Guid boardId, Guid cardId, string priority) => SendAsync(
+        () => http.PostAsJsonAsync($"boards/{boardId}/cards/{cardId}/priority", new ChangeCardPriorityRequest(priority)),
+        badRequest: PriorityInvalid,
+        notFound: CardNotFound);
+
+    public Task<string?> ChangeLimitDateAsync(Guid boardId, Guid cardId, DateOnly? limitDate) => SendAsync(
+        () => http.PostAsJsonAsync($"boards/{boardId}/cards/{cardId}/limit-date", new ChangeCardLimitDateRequest(limitDate)),
+        badRequest: DateLimitInvalid,
+        notFound: CardNotFound);
     
     public Task<string?> AddSubTaskAsync(Guid boardId, Guid cardId, string title) => SendAsync(
         () => http.PostAsJsonAsync($"boards/{boardId}/cards/{cardId}/sub-tasks", new AddSubTaskRequest(title)),
